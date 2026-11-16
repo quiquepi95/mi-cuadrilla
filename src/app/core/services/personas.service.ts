@@ -64,6 +64,8 @@ export const PID_ESTEBAN   = 'a1b2c3d4-0001-0000-0000-000000000039';
 export const PID_ANTONIO_DUP = 'a1b2c3d4-0001-0000-0000-000000000040';
 // Segundo duplicado de prueba, de PID_ANDRES: parece un homónimo real (teléfono muy distinto)
 export const PID_ANDRES_DUP  = 'a1b2c3d4-0001-0000-0000-000000000041';
+// Tercera ficha de Antonio Garcia Perez: forma un grupo de 3 para probar la revision de dos en dos
+export const PID_ANTONIO_DUP2 = 'a1b2c3d4-0001-0000-0000-000000000042';
 
 @Injectable({ providedIn: 'root' })
 export class PersonasService {
@@ -112,6 +114,7 @@ export class PersonasService {
     { id: PID_ESTEBAN,   nombre: 'Esteban',    apellidos: 'Campos Vázquez',   telefono: '603400555' },
     // Posible duplicado de Antonio García Pérez (600111222)
     { id: PID_ANTONIO_DUP, nombre: 'Antonio',  apellidos: 'García Pérez',     telefono: '600111223', alias: 'Anto' },
+  { id: PID_ANTONIO_DUP2, nombre: 'Antonio', apellidos: 'García Pérez', telefono: '699000111' },
     // Posible homónimo de Andrés Medina Ríos (601500666)
     { id: PID_ANDRES_DUP,  nombre: 'Andrés',   apellidos: 'Medina Ríos',      telefono: '611222333' },
     // Costaleros de prueba para los relevos (Gran Poder y pasos 4 y 5)
@@ -149,29 +152,60 @@ export class PersonasService {
   }
 
   // ---- Detectar posibles duplicados ----
-  // Mismo nombre+apellidos pero distinto teléfono → posible duplicado.
-  // Los grupos que el capataz ya marcó como "no son la misma persona" no se vuelven a proponer.
+  // Mismo nombre+apellidos pero distinto tel�fono  posible duplicado.
+  // Las decisiones se guardan por PAREJAS: un grupo de 3 o m�s fichas se revisa de dos en dos.
+  // Las parejas que el capataz ya marc� como "no son la misma persona" no se vuelven a proponer.
   private descartados = new Set<string>();
 
-  private claveGrupo(grupo: Persona[]): string {
-    return grupo.map(p => p.id).sort().join('|');
+  private clavePareja(a: Persona, b: Persona): string {
+    return [a.id, b.id].sort().join('|');
   }
 
-  getDuplicados(): Persona[][] {
+  /** Fichas con el mismo nombre y apellidos, agrupadas */
+  private gruposMismoNombre(): Persona[][] {
     const grupos: Map<string, Persona[]> = new Map();
     for (const p of this.personas) {
       const clave = `${p.nombre.toLowerCase().trim()} ${p.apellidos.toLowerCase().trim()}`;
       if (!grupos.has(clave)) grupos.set(clave, []);
       grupos.get(clave)!.push(p);
     }
-    return [...grupos.values()].filter(g => g.length > 1 && !this.descartados.has(this.claveGrupo(g)));
+    return [...grupos.values()].filter(g => g.length > 1);
   }
 
-  /** "No son la misma persona": deja de avisar de este grupo */
-  descartarDuplicado(grupo: Persona[]) {
-    this.descartados.add(this.claveGrupo(grupo));
+  /** Parejas de un grupo que todav�a no se han descartado */
+  private parejasPendientes(grupo: Persona[]): [Persona, Persona][] {
+    const res: [Persona, Persona][] = [];
+    for (let i = 0; i < grupo.length; i++) {
+      for (let j = i + 1; j < grupo.length; j++) {
+        if (!this.descartados.has(this.clavePareja(grupo[i], grupo[j]))) res.push([grupo[i], grupo[j]]);
+      }
+    }
+    return res;
   }
 
+  /** Grupos con alguna pareja pendiente (solo las fichas que a�n est�n en duda) */
+  getDuplicados(): Persona[][] {
+    const res: Persona[][] = [];
+    for (const g of this.gruposMismoNombre()) {
+      const ids = new Set(this.parejasPendientes(g).flat().map(p => p.id));
+      if (ids.size > 0) res.push(g.filter(p => ids.has(p.id)));
+    }
+    return res;
+  }
+
+  /** La siguiente pareja que hay que preguntar (la primera pendiente) */
+  getParejaPendiente(): [Persona, Persona] | undefined {
+    for (const g of this.gruposMismoNombre()) {
+      const p = this.parejasPendientes(g)[0];
+      if (p) return p;
+    }
+    return undefined;
+  }
+
+  /** "No son la misma persona": deja de avisar de esta pareja */
+  descartarPareja(a: Persona, b: Persona) {
+    this.descartados.add(this.clavePareja(a, b));
+  }
   // ---- Crear persona nueva ----
   crearPersona(datos: Omit<Persona, 'id'>): Persona {
     const nueva: Persona = { ...datos, id: this.generarUUID() };

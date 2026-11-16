@@ -15,7 +15,7 @@ import {
   PID_HECTOR, PID_DANIEL, PID_ALEJANDRO,
   PID_NACHO, PID_GERMAN,
   PID_MARCOS, PID_RAUL, PID_EMILIO,
-  PID_IGNACIO, PID_GONZALO, PID_ANTONIO_DUP, PID_ANDRES_DUP,
+  PID_IGNACIO, PID_GONZALO, PID_ANTONIO_DUP, PID_ANTONIO_DUP2, PID_ANDRES_DUP,
 } from './personas.service';
 
 // ============================================================
@@ -137,6 +137,8 @@ export class MockDataService {
     { id: 'e-c6',  persona_id: PID_VICTOR,   paso_id: '2', trabajadera_id: 'te2', nombre: 'Víctor',   apellidos: 'Ortega Sola',    telefono: '601600777', calzo_cm: 1.5, es_aspirante: true,  activo: true,  posicion: 3, notas: '', created_at: '', updated_at: '' },
     // Duplicado de prueba: mismo nombre que Antonio García Pérez (Cristo / Gran Poder), teléfono distinto
     { id: 'e-c6b', persona_id: PID_ANTONIO_DUP, paso_id: '2', trabajadera_id: 'te2', nombre: 'Antonio', apellidos: 'García Pérez', telefono: '600111223', calzo_cm: 2, es_aspirante: false, activo: true, posicion: 4, notas: '', created_at: '', updated_at: '' },
+    // Tercera ficha de Antonio Garcia Perez (grupo de 3 de prueba)
+    { id: 'e-c7b', persona_id: PID_ANTONIO_DUP2, paso_id: '2', trabajadera_id: 'te3', nombre: 'Antonio', apellidos: 'García Pérez', telefono: '699000111', calzo_cm: 2, es_aspirante: false, activo: true, posicion: 9, notas: '', created_at: '', updated_at: '' },
     { id: 'e-c7',  persona_id: PID_FERNANDO, paso_id: '2', trabajadera_id: 'te3', nombre: 'Fernando', apellidos: 'Blanco Correa',  telefono: '601700888', calzo_cm: 0,   es_aspirante: false, activo: true,  posicion: 1, notas: '', created_at: '', updated_at: '' },
     { id: 'e-c8',  persona_id: PID_IVAN,     paso_id: '2', trabajadera_id: 'te3', nombre: 'Iván',     apellidos: 'Torres Mena',    telefono: '601800999', calzo_cm: 1,   es_aspirante: false, activo: true,  posicion: 2, notas: '', created_at: '', updated_at: '' },
     { id: 'e-c9',  persona_id: PID_OSCAR,    paso_id: '2', trabajadera_id: 'te3', nombre: 'Óscar',    apellidos: 'Ramos Durán',    telefono: '601900000', calzo_cm: 2,   es_aspirante: true,  activo: true,  posicion: 3, notas: '', created_at: '', updated_at: '' },

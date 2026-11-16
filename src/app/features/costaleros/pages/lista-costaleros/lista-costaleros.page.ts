@@ -73,14 +73,13 @@ export class ListaCostalerosPage implements OnInit, OnDestroy {
 
   // ---- Asistente de duplicados ----
 
-  /** Grupo que se está revisando ahora (con sus pasos) */
+  /** Pareja que se está revisando ahora (con sus pasos). Un grupo de 3 o más se revisa de dos en dos. */
   get grupoActual(): PersonaConPasos[] {
-    const grupo = this.duplicados[0] ?? [];
-    return grupo
+    const pareja = this.personasService.getParejaPendiente() ?? [];
+    return pareja
       .map(d => this.personas.find(p => p.id === d.id))
       .filter((p): p is PersonaConPasos => !!p);
   }
-
   abrirRevision() {
     this.mensaje = '';
     this.paso = 'misma';
@@ -100,22 +99,20 @@ export class ListaCostalerosPage implements OnInit, OnDestroy {
     this.quitarAtras?.();
   }
 
-  /** "No, son personas distintas": se deja de avisar de este grupo */
+  /** "No, son personas distintas": se deja de avisar de esta pareja */
   noSonLaMisma() {
-    this.personasService.descartarDuplicado(this.duplicados[0]);
+    const [a, b] = this.grupoActual;
+    this.personasService.descartarPareja(a, b);
     this.siguiente();
   }
 
-  /** "Este es el correcto": el resto de fichas del grupo se juntan en esta */
+  /** "Este es el correcto": la otra ficha de la pareja se junta en esta */
   elegirCorrecta(correcta: PersonaConPasos) {
-    const sobrantes = this.grupoActual.filter(p => p.id !== correcta.id);
-    for (const s of sobrantes) {
-      this.mock.fusionarPersonas(correcta.id, s.id);
-    }
+    const sobrante = this.grupoActual.find(p => p.id !== correcta.id);
+    if (sobrante) this.mock.fusionarPersonas(correcta.id, sobrante.id);
     this.mensaje = `Listo: ${correcta.nombre} ${correcta.apellidos} ahora es una sola ficha.`;
     this.siguiente();
   }
-
   private siguiente() {
     this.cargar();
     this.paso = 'misma';

@@ -330,6 +330,15 @@ Cosas hechas pero **no comprobadas todavía en el navegador**. Marcar al probarl
 
 ---
 
+## [0.11.0] - 2026-11-16 – Sesión 11: Duplicados de dos en dos
+
+### Hecho
+- **Duplicados:** los grupos de 3 o más fichas con el mismo nombre se revisan de dos en dos. El asistente pregunta por una pareja; si son la misma, se elige la correcta y se fusiona (el grupo se vuelve a evaluar con el resto); si no, solo se descarta esa pareja (PersonasService.descartarPareja). getDuplicados devuelve solo las fichas que siguen en duda y getParejaPendiente la siguiente pareja.
+- Tercera ficha de prueba de Antonio García Pérez (esperanza, te3) para probar un grupo de 3.
+- Pendiente: las parejas descartadas siguen en memoria (pasar a Supabase). Probar el grupo de 3 en el navegador/móvil.
+
+---
+
 ## [0.10.0] - 2026-11-15 · Sesión 10: Relevos más justos, marcas sutiles y pasos externos
 
 ### ✅ Hecho

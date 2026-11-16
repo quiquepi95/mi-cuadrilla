@@ -15,7 +15,7 @@ El problema que resuelve: sustituir el uso de Excel en móvil (muy incómodo) po
 - Servidor de desarrollo: `npm start` (http://localhost:4200). Para probar en el móvil se genera el APK (ver "Probar en el móvil").
 
 ### 📌 Dónde lo dejamos (para retomar)
-1. **Siguiente tarea acordada:** decisiones de duplicados **de dos en dos** (pregunta 7).
+1. **Siguiente tarea acordada:** por decidir (Supabase/login, limpiar estilos o probar el APK). Los duplicados de 3 o más fichas ya se revisan de dos en dos (pregunta 7, falta probarlo en el navegador/móvil).
 2. **Relevos:** **decidido (sesión 10): se queda la pestaña nueva** (ahora se llama "Relevos"). La pestaña original y su editor por relevo se han borrado, junto con las miniaturas con iniciales. Pendiente su respuesta sobre el paso "Cristo del Perdón" (pregunta 12).
 3. Preguntas 1 a 8 sin responder; mientras tanto vale el comportamiento descrito en cada una.
 4. Sin hacer todavía: Supabase, login y Equipo (auxiliares). El build de producción ya compila (sesión 10, con el límite de estilos subido); queda por limpiar el código repetido de estilos (ver "Pendiente / Futuro").
@@ -211,7 +211,7 @@ Si no hay registro, el puesto está vacío.
 - Si se escribe a mano y el **teléfono ya existe** en otra persona → aviso "¿es la misma persona?".
 - Si el **nombre es similar** pero el teléfono distinto → aviso de posible duplicado.
 - El listado global marca los posibles duplicados (mismo nombre, distinto teléfono) con un icono de alerta y un filtro para revisarlos.
-- Pendiente: guardar en Supabase la decisión "no son la misma persona" para no volver a preguntar, y decidir las fusiones de grupos de 3 o más fichas del mismo nombre (de dos en dos).
+- Los grupos de 3 o más fichas se revisan de dos en dos: cada decisión es una pareja (fusionar o descartar). Pendiente: guardar las parejas descartadas en Supabase.
 
 ---
 
@@ -312,7 +312,7 @@ Dudas abiertas. Mientras no se respondan, el comportamiento actual es el que se 
 4. **"Quien no hace la Salida hace la Entrada"**: solo se aplica cuando el otro extremo ya tiene gente colocada, y si no caben en la trabajadera se quedan fuera sin más aviso que "puestos sin cubrir". ¿Quieres un aviso tipo "N costaleros no han entrado en ningún relevo"?
 5. **Asistencia en la sugerencia**: ya está decidido que se premia la asistencia **antes** que los pasos que saca. Sigue abierta la duda de si debe pesar más que la carga de relevos y el descanso (hoy desempata después de ellos): ¿debe pesar más, por ejemplo no sugerir nunca a quien falte mucho a los ensayos?
 6. **Datos de prueba del Gran Poder**: se interpretó "unos cuantos relevos con gente y otros costaleros fuera" como Salida, Relevo 1 y Entrada con gente y los costaleros de las trabajaderas 6 y 7 fuera de todos (y las trabajaderas 1 a 5 con 8 costaleros para 6 puestos para que roten). ¿Es lo que esperabas?
-7. **Duplicados** (**es la siguiente tarea acordada**): decidir las fusiones "de dos en dos" para grupos de 3 o más fichas del mismo nombre y guardar la decisión "no son la misma persona".
+7. ~~**Duplicados**~~ **Hecho (sesión 11):** el asistente revisa los grupos de 3 o más fichas de dos en dos y guarda cada pareja descartada (en memoria; pasar a Supabase). Hay una tercera ficha de prueba de Antonio García Pérez.
 8. **Orden de los puestos** dentro de una trabajadera: hoy el capataz coloca libremente. ¿Debe haber una opción para ordenar por calzo?
 9. ~~**Varias cuentas de capataz**~~ **Decidido:** cada capataz ve solo su propio catálogo de costaleros (privados). Ver "Roles de usuario".
 10. ~~**Auxiliar que es capataz en otro paso**~~ **Decidido:** el capataz dueño del paso original **no** puede prohibir que se copien sus costaleros. No son datos sensibles (no se pide DNI), el objetivo es facilitar la vida a los capataces y el auxiliar ya puede ver esos datos en su paso.
