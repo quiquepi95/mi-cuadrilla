@@ -15,7 +15,7 @@ El problema que resuelve: sustituir el uso de Excel en móvil (muy incómodo) po
 - Servidor de desarrollo: `npm start` (http://localhost:4200). Para probar en el móvil se genera el APK (ver "Probar en el móvil").
 
 ### 📌 Dónde lo dejamos (para retomar)
-1. **Siguiente tarea acordada:** por decidir (Supabase/login, limpiar estilos o probar el APK). Los duplicados de 3 o más fichas ya se revisan de dos en dos (pregunta 7, falta probarlo en el navegador/móvil).
+1. **Siguiente tarea acordada: Supabase.** Todavía no hay proyecto creado; los pasos y las fases están en SUPABASE-SETUP.md. Los duplicados de 3 o más fichas ya funcionan de dos en dos (probado, sesión 11).
 2. **Relevos:** **decidido (sesión 10): se queda la pestaña nueva** (ahora se llama "Relevos"). La pestaña original y su editor por relevo se han borrado, junto con las miniaturas con iniciales. Pendiente su respuesta sobre el paso "Cristo del Perdón" (pregunta 12).
 3. Preguntas 1 a 8 sin responder; mientras tanto vale el comportamiento descrito en cada una.
 4. Sin hacer todavía: Supabase, login y Equipo (auxiliares). El build de producción ya compila (sesión 10, con el límite de estilos subido); queda por limpiar el código repetido de estilos (ver "Pendiente / Futuro").
