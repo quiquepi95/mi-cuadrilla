@@ -24,9 +24,41 @@
             name="nombre"
             placeholder="Ej: Cristo de la Buena Muerte"
             autocomplete="off"
+            (input)="onNombreInput()"
+            (focus)="onNombreFocus()"
+            (blur)="cerrarSugerencias()"
             />
           @if (nombreInvalido) {
             <span class="error-msg">El nombre del paso es obligatorio</span>
+          }
+          <!-- Sugerencias del histórico: debajo del campo, nunca encima -->
+          @if (mostrarSugerencias) {
+            <div class="sugerencias-dropdown">
+              <div class="sugerencias-header">
+                <ion-icon name="time-outline"></ion-icon>
+                Pasos que ya has tenido
+              </div>
+              @for (s of sugerencias; track s.id) {
+                <button type="button" class="sugerencia-item" (click)="seleccionarSugerencia(s)">
+                  <span class="sugerencia-punto" [style.background]="s.color || 'var(--mc-accent)'"></span>
+                  <span class="sugerencia-nombre">{{ s.nombre }}</span>
+                  <span class="sugerencia-anio">{{ anioDe(s) }}</span>
+                </button>
+              }
+            </div>
+          }
+          @if (pasoElegido) {
+            <div class="paso-previo">
+              <ion-icon name="information-circle-outline"></ion-icon>
+              <span>
+                Ya tuviste este paso en {{ anioDe(pasoElegido) }}. Puedes copiar sus datos (color, trabajaderas,
+                ensayos y número de relevos) o seguir y crearlo en blanco.
+              </span>
+              <button type="button" class="btn-copiar-previo" (click)="copiarElegido()">
+                <ion-icon name="copy-outline"></ion-icon>
+                Copiar datos
+              </button>
+            </div>
           }
         </div>
         <!-- Hermandad -->
@@ -118,6 +150,7 @@
             [(ngModel)]="fechaProcesion"
             name="fechaProcesion"
             />
+          <app-aviso-fecha-procesion [fecha]="fechaProcesion"></app-aviso-fecha-procesion>
         </div>
         <!-- Botón continuar -->
         <div class="form-actions">

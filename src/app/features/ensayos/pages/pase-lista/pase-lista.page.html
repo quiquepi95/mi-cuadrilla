@@ -3,7 +3,7 @@
     <!-- Volver: barra fija arriba mientras se hace scroll -->
     <app-volver-fijo [ruta]="origen || ['/pasos', ensayo.paso_id]" [queryParams]="origen ? null : { tab: 'ensayos' }" [texto]="origen ? 'Volver a ensayos' : 'Volver al paso'"></app-volver-fijo>
     <div class="page-header">
-      <h1 class="page-title">Pase de Lista</h1>
+      <h1 class="page-title">{{ soloLectura ? 'Lista de asistencia' : 'Pase de Lista' }}</h1>
       <p class="page-subtitle">
         {{ ensayo.descripcion }}
         @if (ensayo.fecha) {
@@ -14,6 +14,12 @@
         <p class="page-subtitle">
           <ion-icon name="location-outline"></ion-icon>
           {{ ensayo.lugar }}
+        </p>
+      }
+      @if (soloLectura) {
+        <p class="aviso-cancelado">
+          <ion-icon name="time-outline"></ion-icon>
+          Paso histórico: la lista solo se puede consultar.
         </p>
       }
       @if (ensayo.cancelado) {
@@ -82,7 +88,13 @@
               }
             </div>
           </div>
-          <!-- Botones de estado -->
+          <!-- Botones de estado (en un paso histórico solo se muestra el estado) -->
+          @if (soloLectura) {
+            <span class="estado-lectura"
+                  [class.presente]="c.estado === 'presente'"
+                  [class.ausente]="c.estado === 'ausente'"
+                  [class.justificada]="c.estado === 'justificada'">{{ etiquetaEstado(c) }}</span>
+          } @else {
           <div class="estado-btns">
             <button
               class="estado-btn presente-btn"
@@ -109,8 +121,13 @@
               <ion-icon name="close-outline"></ion-icon>
             </button>
           </div>
+          }
           <!-- Nota (ausentes y justificados) -->
-          @if (muestraNota(c)) {
+          @if (soloLectura) {
+            @if (muestraNota(c) && c.notas) {
+              <p class="nota-lectura">{{ c.notas }}</p>
+            }
+          } @else if (muestraNota(c)) {
             <div class="nota-wrap">
               <input
                 class="nota-input"
@@ -126,6 +143,7 @@
       }
     </div>
     <!-- Guardar -->
+    @if (!soloLectura) {
     <div class="save-bar">
       @if (getSinMarcar() > 0) {
         <span class="aviso-sin-marcar">
@@ -138,5 +156,6 @@
         {{ guardado ? 'Asistencia guardada' : 'Guardar asistencia' }}
       </button>
     </div>
+    }
   </div>
 }

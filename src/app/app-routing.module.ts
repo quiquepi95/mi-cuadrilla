@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 import { MainLayoutComponent } from './shared/components/main-layout/main-layout.component';
+import { pasoEditableGuard } from './core/guards/paso-editable.guard';
 
 const routes: Routes = [
   // Redirigir raíz a pasos
@@ -24,16 +25,27 @@ const routes: Routes = [
         loadComponent: () => import('./features/pasos/pages/detalle-paso/detalle-paso.page').then(m => m.DetallePasoPage),
       },
       {
+        path: 'pasos/:id/copiar',
+        loadComponent: () => import('./features/pasos/pages/copiar-paso/copiar-paso.page').then(m => m.CopiarPasoPage),
+      },
+      {
         path: 'pasos/:id/editar',
+        canActivate: [pasoEditableGuard],
         loadComponent: () => import('./features/pasos/pages/editar-paso/editar-paso.page').then(m => m.EditarPasoPage),
       },
       {
         path: 'pasos/:pasoId/ensayos/nuevo',
+        canActivate: [pasoEditableGuard],
         loadComponent: () => import('./features/ensayos/pages/formulario-ensayo/formulario-ensayo.page').then(m => m.FormularioEnsayoPage),
       },
       {
         path: 'pasos/:pasoId/ensayos/:id/editar',
+        canActivate: [pasoEditableGuard],
         loadComponent: () => import('./features/ensayos/pages/formulario-ensayo/formulario-ensayo.page').then(m => m.FormularioEnsayoPage),
+      },
+      {
+        path: 'historico',
+        loadComponent: () => import('./features/pasos/pages/pasos-historicos/pasos-historicos.page').then(m => m.PasosHistoricosPage),
       },
       {
         path: 'ensayos',
@@ -53,10 +65,12 @@ const routes: Routes = [
       },
       {
         path: 'pasos/:pasoId/costaleros/nuevo',
+        canActivate: [pasoEditableGuard],
         loadComponent: () => import('./features/costaleros/pages/nuevo-costalero/nuevo-costalero.page').then(m => m.NuevoCostaleroPage),
       },
       {
         path: 'pasos/:pasoId/costaleros/:id',
+        canActivate: [pasoEditableGuard],
         loadComponent: () => import('./features/costaleros/pages/detalle-costalero/detalle-costalero.page').then(m => m.DetalleCostaleroPage),
       },
       { path: 'auxiliares',   redirectTo: 'pasos', pathMatch: 'full' },

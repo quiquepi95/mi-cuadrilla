@@ -50,6 +50,8 @@ export class TableroRelevosComponent implements OnInit {
 
   @Input({ required: true }) pasoId!: string;
   @Input() color = 'var(--mc-accent)';
+  /** Paso histórico: solo se puede mirar (no se crean relevos ni se coloca a nadie) */
+  @Input() soloLectura = false;
 
   readonly min = MIN_RELEVOS;
   readonly max = MAX_RELEVOS;
@@ -296,6 +298,7 @@ export class TableroRelevosComponent implements OnInit {
   // ---- Puestos ----
 
   abrirPuesto(t: TarjetaTablero, fila: FilaTablero, puesto: PuestoTablero) {
+    if (this.soloLectura) return;
     this.seleccion = { relevoId: t.relevo.id, trabajaderaId: fila.trabajadera.id, columna: puesto.columna };
   }
 

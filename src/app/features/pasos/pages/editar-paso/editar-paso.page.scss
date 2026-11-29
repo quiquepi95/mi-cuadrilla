@@ -36,7 +36,6 @@
   transition: border-color 0.15s, box-shadow 0.15s; width: 100%; font-family: inherit;
   &::placeholder { color: var(--mc-text-muted); }
   &:focus { border-color: var(--mc-accent); box-shadow: 0 0 0 3px var(--mc-accent-subtle); }
-  &[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); cursor: pointer; }
 }
 
 .field-select {

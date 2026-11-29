@@ -218,3 +218,6 @@
   .nombre { font-size: 0.9rem; }
   .icono { width: 34px; height: 34px; }
 }
+
+// Paso histórico: los puestos solo se miran (no se abre el selector)
+.tablero.lectura .puesto { cursor: default; }

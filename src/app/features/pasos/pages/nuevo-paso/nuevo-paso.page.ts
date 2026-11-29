@@ -1,4 +1,4 @@
-import { Component, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, inject } from '@angular/core';
 
 import { RouterModule, Router } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
@@ -6,7 +6,10 @@ import { FormsModule } from '@angular/forms';
 import { MockDataService } from '../../../../core/services/mock-data.service';
 import { VolverFijoComponent } from '../../../../shared/components/volver-fijo/volver-fijo.component';
 import { AtrasService } from '../../../../core/services/atras.service';
+import { Paso } from '../../../../core/models';
 import { COLORES_PRESET } from '../../../../core/constants/colores';
+import { fechaProcesionPorDefecto } from '../../../../core/utils/fechas';
+import { AvisoFechaProcesionComponent } from '../../../../shared/components/aviso-fecha-procesion/aviso-fecha-procesion.component';
 
 interface EnsayoForm {
   descripcion: string;
@@ -17,7 +20,7 @@ interface EnsayoForm {
 @Component({
   selector: 'app-nuevo-paso',
   standalone: true,
-  imports: [RouterModule, IonicModule, FormsModule, VolverFijoComponent],
+  imports: [RouterModule, IonicModule, FormsModule, VolverFijoComponent, AvisoFechaProcesionComponent],
   templateUrl: './nuevo-paso.page.html',
   styleUrls: ['./nuevo-paso.page.scss'],
 })
@@ -25,6 +28,7 @@ export class NuevoPasoPage implements OnDestroy {
   private mock = inject(MockDataService);
   private router = inject(Router);
   private atras = inject(AtrasService);
+  private cdr = inject(ChangeDetectorRef);
   /** Mientras se está en el paso 2, el botón atrás del móvil vuelve al paso 1 en vez de salir */
   private quitarAtras?: () => void;
 
@@ -49,6 +53,49 @@ export class NuevoPasoPage implements OnDestroy {
   // ---- Estado ----
   submitted = false;
   ensayosSubmitted = false;
+
+  // ---- Sugerencias del histórico (pasos que ya tuviste, sin repetir nombres) ----
+  sugerencias: Paso[] = [];
+  mostrarSugerencias = false;
+  /** Paso del histórico elegido en las sugerencias: se ofrece copiar sus datos */
+  pasoElegido?: Paso;
+
+  onNombreInput() {
+    this.pasoElegido = undefined;
+    this.actualizarSugerencias();
+  }
+
+  onNombreFocus() {
+    this.actualizarSugerencias();
+  }
+
+  private actualizarSugerencias() {
+    this.sugerencias = this.mock.buscarPasosHistoricos(this.nombre);
+    this.mostrarSugerencias = this.sugerencias.length > 0;
+  }
+
+  seleccionarSugerencia(p: Paso) {
+    this.nombre = p.nombre;
+    this.hermandad = p.descripcion ?? '';
+    this.pasoElegido = p;
+    this.sugerencias = [];
+    this.mostrarSugerencias = false;
+  }
+
+  cerrarSugerencias() {
+    // pequeño retraso para que el clic en una sugerencia se procese antes
+    setTimeout(() => { this.mostrarSugerencias = false; this.cdr.markForCheck(); }, 150);
+  }
+
+  /** Año de la procesión (o del paso a histórico) de un paso del histórico */
+  anioDe(p: Paso): string {
+    return this.mock.fechaDeHistorico(p).slice(0, 4);
+  }
+
+  /** Ir a copiar el paso elegido (elegir qué se copia y crearlo) */
+  copiarElegido() {
+    if (this.pasoElegido) this.router.navigate(['/pasos', this.pasoElegido.id, 'copiar']);
+  }
 
   // ---- Paso 1 ----
   get nombreInvalido(): boolean {
@@ -120,7 +167,8 @@ export class NuevoPasoPage implements OnDestroy {
       num_trabajaderas: this.numTrabajaderas ?? 0,
       capacidad_trabajadera: this.capacidadTrabadadera ?? 0,
       color: this.color,
-      fecha_procesion: this.fechaProcesion || undefined,
+      // Sin fecha, se pone el siguiente 1 de junio (ver el aviso bajo el campo)
+      fecha_procesion: this.fechaProcesion || fechaProcesionPorDefecto(),
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     });

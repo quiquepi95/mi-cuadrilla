@@ -15,7 +15,7 @@ El problema que resuelve: sustituir el uso de Excel en móvil (muy incómodo) po
 - Servidor de desarrollo: `npm start` (http://localhost:4200). Para probar en el móvil se genera el APK (ver "Probar en el móvil").
 
 ### 📌 Dónde lo dejamos (para retomar)
-1. **Siguiente tarea acordada: Supabase.** Todavía no hay proyecto creado; los pasos y las fases están en SUPABASE-SETUP.md. Los duplicados de 3 o más fichas ya funcionan de dos en dos (probado, sesión 11).
+1. **Siguiente tarea acordada: Supabase (en marcha, sesión 12).** El proyecto existe y responde, la URL y la clave pública ya están en `environment.ts` y el esquema está escrito en `supabase/schema.sql` (falta ejecutarlo en el SQL Editor). Antes: Todavía no hay proyecto creado; los pasos y las fases están en SUPABASE-SETUP.md. Los duplicados de 3 o más fichas ya funcionan de dos en dos (probado, sesión 11).
 2. **Relevos:** **decidido (sesión 10): se queda la pestaña nueva** (ahora se llama "Relevos"). La pestaña original y su editor por relevo se han borrado, junto con las miniaturas con iniciales. Pendiente su respuesta sobre el paso "Cristo del Perdón" (pregunta 12).
 3. Preguntas 1 a 8 sin responder; mientras tanto vale el comportamiento descrito en cada una.
 4. Sin hacer todavía: Supabase, login y Equipo (auxiliares). El build de producción ya compila (sesión 10, con el límite de estilos subido); queda por limpiar el código repetido de estilos (ver "Pendiente / Futuro").
@@ -35,7 +35,7 @@ El problema que resuelve: sustituir el uso de Excel en móvil (muy incómodo) po
 - Manifiesto web: `src/manifest.webmanifest` (copiado al build desde `angular.json`).
 
 ### 🔢 Versión
-- La versión sale de `package.json` y se muestra en el menú lateral (`v0.9.0`; en móvil el pie del menú está oculto). Se sube al terminar cada sesión y se anota en `CHANGELOG.md`.
+- La versión sale de `package.json` y se muestra en el menú lateral (`v0.12.0`; en móvil el pie del menú está oculto). Se sube al terminar cada sesión y se anota en `CHANGELOG.md`.
 
 ### Datos de prueba actuales (se quitarán al conectar Supabase)
 | Paso | Trabajaderas | Relevos de prueba |
@@ -327,6 +327,15 @@ Dudas abiertas. Mientras no se respondan, el comportamiento actual es el que se 
 
 ## 🔮 Pendiente / Futuro
 
+- [ ] **Campos de auditoría (sesión 12):** en todas las tablas, `idate` (fecha de inserción), `iuser` (quien inserta), `udate` (fecha de modificación) y `uuser` (quien modifica). Sustituyen a `created_at`/`updated_at`. `iuser` y `uuser` se rellenan con un trigger en la base de datos usando `auth.uid()`, porque la clave pública de Supabase permite llamar a la API sin pasar por la app. Va en `supabase/schema.sql` (fase 1)
+- [x] ~~**Fecha de procesión por defecto (sesión 12)**~~ **Hecho:** si no se indica, se pone el **siguiente 1 de junio posterior a hoy** (hoy 15/12/2026 o 10/01/2027, pone 01/06/2027). Se muestra un texto explicando qué fecha se pone, que al llegar esa fecha el paso pasa a histórico y que se puede cambiar editando el paso. Se descarta el 31/12 porque un paso creado en noviembre pasaría a histórico antes de su Semana Santa. "Histórico" = `fecha_procesion < hoy` (sin campo de estado)
+- **Regla (sesión 12): un paso histórico es de solo lectura.** No se añaden costaleros ni se modifican ensayos, relevos ni datos del paso. Si se añade una pantalla o acción que modifique un paso, hay que ocultarla con `esHistorico` y proteger su ruta con `pasoEditableGuard`
+- **Reglas de copiar y archivar (sesión 12):** al copiar un paso se elige entre color, trabajaderas, ensayos (solo descripción y lugar, sin fecha) y número de relevos (vacíos, necesita las trabajaderas). **Nunca se copian costaleros ni asistencias** (quien no se presente a la igualá no es baja ni forma parte de la cuadrilla). Pasar a histórico a mano se hace desde la ficha del paso (con confirmación) y se puede reabrir mientras no haya pasado la fecha de procesión; `MockDataService.esHistorico()` mira `historico_manual` y `fecha_procesion < hoy`
+- [x] ~~**Pasos históricos (sesión 12):**~~ **Hecho (sesión 12), ver CHANGELOG 0.12.0.**
+- [x] ~~**Pasar un paso a histórico a mano (sesión 12):**~~ **Hecho (sesión 12), ver CHANGELOG 0.12.0.**
+- [x] ~~**Sugerir paso al crearlo (sesión 12):**~~ **Hecho (sesión 12), ver CHANGELOG 0.12.0.**
+- [ ] **Publicar solo como web (sesión 12):** no se pagarán las cuentas de Google Play ni App Store. Se mantienen `android/` y Capacitor sin tocar. Hosting gratuito (Cloudflare Pages, Netlify o GitHub Pages). AdSense (banner discreto) se valorará al final: pide dominio propio, política de privacidad y consentimiento de cookies
+- [ ] **Ping automático a Supabase (sesión 12, aprobado):** escrito en `.github/workflows/supabase-ping.yml` (cada 3 días llama a `public.ping()`). **Falta:** ejecutar `supabase/schema.sql` (crea esa función) y crear en GitHub los secrets `SUPABASE_URL` y `SUPABASE_KEY`. Hacer también copias de seguridad
 - [x] ~~**Botón atrás del móvil = flecha "volver" de cada pantalla**~~ **Hecho (sesión 10):** ahora el botón atrás va a la pantalla "padre" (la misma que la flecha de cada pantalla) con un mapa en `rutaPadre` (`core/utils/navegacion.ts`).
 - [x] ~~**Build de producción roto por los límites de estilos**~~ **Arreglado (sesión 10) subiendo el límite:** el presupuesto `anyComponentStyle` de `angular.json` (configuración `production`) pasa de 2 kB (aviso) / 4 kB (error) a **9 kB (aviso) / 12 kB (error)**. Con eso `npx ng build` compila sin errores ni avisos; los componentes más grandes ocupan unos 9 kB (pestaña de relevos 8,9 kB, detalle de paso 8,6 kB). Sigue pendiente probar el APK de producción firmado antes de Google Play.
 - [ ] **Estilos repetidos: sacarlos a un archivo común (sin código duplicado).** El límite de estilos se ha subido, pero el motivo de fondo es que cada pantalla lleva sus propios estilos y muchos se repiten (botones `.btn-primary`/`.btn-outline`, tarjetas de formulario `.form-card`, campos `.field`, cabeceras `.page-header`/`.page-title`/`.page-subtitle`, avisos, estados vacíos, chips, versión móvil de `.page-container`). Plan: 1) listar lo repetido comparando los `.scss` de las pantallas (los mayores: detalle de paso 10 kB, pestaña de relevos 10 kB, editar paso 8,5 kB, lista de ensayos 8,4 kB, nuevo costalero 8,2 kB, lista de costaleros 7,8 kB, nuevo paso 7,5 kB, detalle de costalero 7 kB, menú lateral 5,9 kB, formulario de ensayo 5,2 kB, pase de lista 5 kB), 2) moverlo a estilos globales (`src/global.scss` o `src/theme/`, con variables `--mc-*`) o a componentes compartidos, 3) borrar los duplicados de cada pantalla, 4) comprobar pantalla por pantalla que no cambia el aspecto (navegador y móvil), 5) bajar de nuevo el límite de `anyComponentStyle` (por ejemplo a 6 kB de aviso / 8 kB de error). Riesgo: que un cambio de aspecto pase desapercibido al unificar estilos casi iguales; hacerlo de una pantalla en una pantalla
@@ -390,11 +399,11 @@ Notas:
 ## 🔑 Variables de entorno necesarias
 
 ```
-SUPABASE_URL=
-SUPABASE_ANON_KEY=
+SUPABASE_URL=            (ya puesta en environment.ts: supabaseUrl)
+SUPABASE_ANON_KEY=       (ya puesta en environment.ts: supabaseKey, clave «publishable»)
 FIREBASE_API_KEY=
 FIREBASE_APP_ID=
 ADMOB_APP_ID=
 ```
 
-> Configurar en `src/environments/environment.ts` y `environment.prod.ts`
+> Configurar en `src/environments/environment.ts` y `environment.prod.ts`. Supabase ya está puesto en los dos (proyecto `acuxcxgxbficqcbjgwyw`). La clave «publishable» es pública y puede estar en git; **nunca** poner aquí la «secret» ni la `service_role`.

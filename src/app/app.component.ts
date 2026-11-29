@@ -52,7 +52,11 @@ export class AppComponent implements OnDestroy {
       return;
     }
 
-    const padre = rutaPadre(this.router.url, id => this.mock.getEnsayo(id)?.paso_id);
+    const padre = rutaPadre(
+      this.router.url,
+      id => this.mock.getEnsayo(id)?.paso_id,
+      id => { const p = this.mock.getPaso(id); return !!p && this.mock.esHistorico(p); },
+    );
     if (padre === null) {
       this.preguntarSalida();
       return;

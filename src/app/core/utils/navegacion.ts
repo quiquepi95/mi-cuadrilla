@@ -15,14 +15,19 @@ export function origenInterno(valor: string | null): string {
  *   /costaleros/:id/editar     -> el origen (p. ej. el listado /costaleros)
  *   /costaleros                -> /pasos
  *   /pasos/:id/editar          -> /pasos/:id
- *   /pasos/:id                 -> /pasos
+ *   /pasos/:id                 -> /pasos (o /historico si el paso es histórico)
  *   ensayos de un paso         -> el origen, o la pestaña Ensayos de ese paso
  *   /ensayos/:id/lista         -> el origen, o la pestaña Ensayos de su paso
  *   /ensayos                   -> /pasos
  *
+ * `pasoEsHistorico` indica si un paso es histórico (su flecha vuelve a la pantalla de históricos).
  * `pasoDeEnsayo` busca el paso al que pertenece un ensayo (para el pase de lista sin origen).
  */
-export function rutaPadre(url: string, pasoDeEnsayo: (ensayoId: string) => string | undefined): string | null {
+export function rutaPadre(
+  url: string,
+  pasoDeEnsayo: (ensayoId: string) => string | undefined,
+  pasoEsHistorico: (pasoId: string) => boolean = () => false,
+): string | null {
   const [ruta, consulta = ''] = url.split('#')[0].split('?');
   const origen = origenInterno(new URLSearchParams(consulta).get('origen'));
   const t = ruta.split('/').filter(Boolean);
@@ -30,7 +35,8 @@ export function rutaPadre(url: string, pasoDeEnsayo: (ensayoId: string) => strin
   if (t.length === 0 || (t[0] === 'pasos' && t.length === 1)) return null;
 
   if (t[0] === 'pasos') {
-    if (t[1] === 'nuevo' || t.length === 2) return '/pasos';
+    if (t[1] === 'nuevo') return '/pasos';
+    if (t.length === 2) return pasoEsHistorico(t[1]) ? '/historico' : '/pasos';
     if (t[2] === 'editar') return `/pasos/${t[1]}`;
     if (t[2] === 'ensayos') return origen || `/pasos/${t[1]}?tab=ensayos`;
     if (t[2] === 'costaleros') return `/pasos/${t[1]}`;

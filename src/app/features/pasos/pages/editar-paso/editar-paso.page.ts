@@ -6,6 +6,8 @@ import { FormsModule } from '@angular/forms';
 import { MockDataService } from '../../../../core/services/mock-data.service';
 import { VolverFijoComponent } from '../../../../shared/components/volver-fijo/volver-fijo.component';
 import { COLORES_PRESET } from '../../../../core/constants/colores';
+import { fechaProcesionPorDefecto } from '../../../../core/utils/fechas';
+import { AvisoFechaProcesionComponent } from '../../../../shared/components/aviso-fecha-procesion/aviso-fecha-procesion.component';
 import { Paso } from '../../../../core/models';
 
 /**
@@ -27,7 +29,7 @@ interface Movimiento { desde: string; hasta: string; }
 @Component({
   selector: 'app-editar-paso',
   standalone: true,
-  imports: [RouterModule, IonicModule, FormsModule, VolverFijoComponent],
+  imports: [RouterModule, IonicModule, FormsModule, VolverFijoComponent, AvisoFechaProcesionComponent],
   templateUrl: './editar-paso.page.html',
   styleUrls: ['./editar-paso.page.scss'],
 })
@@ -170,7 +172,7 @@ export class EditarPasoPage implements OnInit {
     // 1. Datos del paso
     this.paso.nombre                = this.nombre.trim();
     this.paso.descripcion           = this.hermandad.trim() || undefined;
-    this.paso.fecha_procesion       = this.fechaProcesion || undefined;
+    this.paso.fecha_procesion       = this.fechaProcesion || fechaProcesionPorDefecto();
     this.paso.capacidad_trabajadera = this.capacidad ?? 0;
     this.paso.color                 = this.color;
     this.paso.num_trabajaderas      = this.draft.length;

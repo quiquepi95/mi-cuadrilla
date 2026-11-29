@@ -40,6 +40,7 @@
         <div class="field">
           <label class="field-label">Fecha de la procesión <span class="optional">(opcional)</span></label>
           <input class="field-input" type="date" [(ngModel)]="fechaProcesion" name="fechaProcesion" />
+          <app-aviso-fecha-procesion [fecha]="fechaProcesion"></app-aviso-fecha-procesion>
         </div>
       </div>
       <!-- Color -->

@@ -1,0 +1,69 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1 class="page-title">Pasos históricos</h1>
+      <p class="page-subtitle">Pasos cuya procesión ya ha pasado</p>
+    </div>
+  </div>
+
+  @if (total === 0) {
+    <div class="empty-state">
+      <ion-icon name="time-outline" class="empty-icon"></ion-icon>
+      <p class="empty-title">Todavía no hay pasos históricos</p>
+      <p class="empty-text">Cuando pase la fecha de procesión de un paso, aparecerá aquí.</p>
+    </div>
+  }
+
+  @for (grupo of grupos; track grupo.anio) {
+    <section class="grupo">
+      <h2 class="grupo-titulo">{{ grupo.anio }}</h2>
+      <div class="pasos-grid">
+        @for (paso of grupo.pasos; track paso.id) {
+          <div class="paso-card">
+            <a class="paso-card-enlace" [routerLink]="['/pasos', paso.id]">
+              <div class="paso-card-color" [style.background]="paso.color || 'var(--mc-accent)'"></div>
+              <div class="paso-card-body">
+                <div class="paso-avatar" [style.background]="paso.color || 'var(--mc-accent)'">
+                  {{ getInitials(paso.nombre) }}
+                </div>
+                <div class="paso-info">
+                  <h3 class="paso-nombre">{{ paso.nombre }}</h3>
+                  <p class="paso-fecha">
+                    <ion-icon name="calendar-outline"></ion-icon>
+                    {{ textoFecha(paso) }}
+                  </p>
+                  <div class="paso-meta">
+                    <span class="meta-badge">
+                      <ion-icon name="grid-outline"></ion-icon>
+                      {{ paso.num_trabajaderas }} trabajaderas
+                    </span>
+                    <span class="meta-badge">
+                      <ion-icon name="people-outline"></ion-icon>
+                      {{ getTotalCostaleros(paso.id) }} costaleros
+                    </span>
+                    <span class="meta-badge">
+                      <ion-icon name="calendar-outline"></ion-icon>
+                      {{ getTotalEnsayos(paso.id) }} ensayos
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </a>
+            <div class="paso-card-footer">
+              <span class="hist-badge">
+                <ion-icon name="time-outline"></ion-icon>
+                Histórico
+              </span>
+              <a class="btn-copiar" [routerLink]="['/pasos', paso.id, 'copiar']">
+                <ion-icon name="copy-outline"></ion-icon>
+                Copiar
+              </a>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+</div>

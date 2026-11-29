@@ -1,0 +1,109 @@
+@if (origen) {
+  <div class="page-container">
+    <app-volver-fijo [ruta]="['/pasos', origen.id]" [texto]="'Volver a ' + origen.nombre"></app-volver-fijo>
+
+    <div class="page-header">
+      <h1 class="page-title">Copiar paso</h1>
+      <p class="page-subtitle">
+        Crea un paso nuevo a partir de <strong>{{ origen.nombre }}</strong>
+        @if (anioOrigen) { ({{ anioOrigen }}) }
+      </p>
+    </div>
+
+    <form class="form-card" (ngSubmit)="crear()">
+      <div class="field" [class.field-error]="nombreInvalido">
+        <label class="field-label">Nombre del paso nuevo <span class="required">*</span></label>
+        <input class="field-input" type="text" [(ngModel)]="nombre" name="nombre" autocomplete="off" />
+        @if (nombreInvalido) {
+          <span class="error-msg">El nombre del paso es obligatorio</span>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field-label">Fecha de la procesión <span class="optional">(opcional)</span></label>
+        <input class="field-input" type="date" [(ngModel)]="fechaProcesion" name="fechaProcesion" />
+        <app-aviso-fecha-procesion [fecha]="fechaProcesion"></app-aviso-fecha-procesion>
+      </div>
+
+      <div class="field">
+        <span class="field-label">¿Qué quieres copiar?</span>
+        <p class="ayuda">El nombre de la hermandad se copia siempre.</p>
+
+        <label class="opcion">
+          <input type="checkbox" [(ngModel)]="copiarColor" name="copiarColor" />
+          <span class="opcion-texto">
+            <span class="opcion-titulo">
+              Color
+              <span class="color-punto" [style.background]="origen.color || '#c9a84c'"></span>
+            </span>
+          </span>
+        </label>
+
+        <label class="opcion" [class.opcion-off]="numTrabajaderas === 0">
+          <input type="checkbox" [(ngModel)]="copiarTrabajaderas" name="copiarTrabajaderas"
+                 [disabled]="numTrabajaderas === 0" (ngModelChange)="alCambiarTrabajaderas()" />
+          <span class="opcion-texto">
+            <span class="opcion-titulo">Trabajaderas</span>
+            <span class="opcion-detalle">
+              @if (numTrabajaderas > 0) {
+                {{ origen.num_trabajaderas }} trabajaderas de {{ origen.capacidad_trabajadera }} costaleros,
+                con sus diferencias de altura
+              } @else {
+                Este paso no tiene trabajaderas
+              }
+            </span>
+          </span>
+        </label>
+
+        <label class="opcion" [class.opcion-off]="numEnsayos === 0">
+          <input type="checkbox" [(ngModel)]="copiarEnsayos" name="copiarEnsayos" [disabled]="numEnsayos === 0" />
+          <span class="opcion-texto">
+            <span class="opcion-titulo">Ensayos</span>
+            <span class="opcion-detalle">
+              @if (numEnsayos > 0) {
+                {{ numEnsayos }} ensayo{{ numEnsayos !== 1 ? 's' : '' }}, solo con su nombre y lugar. Las fechas se
+                dejan vacías para que las pongas tú
+              } @else {
+                Este paso no tiene ensayos
+              }
+            </span>
+          </span>
+        </label>
+
+        <label class="opcion" [class.opcion-off]="!relevosDisponibles">
+          <input type="checkbox" [(ngModel)]="copiarRelevos" name="copiarRelevos" [disabled]="!relevosDisponibles" />
+          <span class="opcion-texto">
+            <span class="opcion-titulo">Cantidad de relevos</span>
+            <span class="opcion-detalle">
+              @if (numRelevos === 0) {
+                Este paso no tiene relevos
+              } @else if (!copiarTrabajaderas) {
+                Hace falta copiar también las trabajaderas
+              } @else {
+                {{ numRelevos }} relevos vacíos (sin costaleros, marchas ni calles)
+              }
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <p class="aviso-costaleros">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        Los costaleros y las asistencias no se copian. Cada año se apuntan de nuevo quienes se presentan a la igualá.
+      </p>
+
+      <div class="form-actions">
+        <a class="btn-outline" [routerLink]="['/pasos', origen.id]">Cancelar</a>
+        <button type="submit" class="btn-primary">
+          <ion-icon name="copy-outline"></ion-icon>
+          Crear paso
+        </button>
+      </div>
+    </form>
+  </div>
+} @else {
+  <div class="page-container">
+    <app-volver-fijo ruta="/historico" texto="Pasos históricos"></app-volver-fijo>
+    <p class="ayuda">No se ha encontrado el paso que quieres copiar.</p>
+  </div>
+}

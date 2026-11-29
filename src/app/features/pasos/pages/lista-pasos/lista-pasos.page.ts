@@ -35,11 +35,11 @@ export class ListaPasosPage implements OnInit {
 
   getTotalCostalerosGlobal(): number {
     // Personas únicas (por persona_id) en todos los pasos
-    const ids = new Set(this.mock.costaleros.map(c => c.persona_id));
+    const ids = new Set(this.mock.getCostalerosVigentes().map(c => c.persona_id));
     return ids.size;
   }
 
   getTotalEnsayosGlobal(): number {
-    return this.mock.ensayos.length;
+    return this.mock.getEnsayosVigentes().length;
   }
 }

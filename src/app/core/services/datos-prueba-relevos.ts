@@ -165,6 +165,9 @@ export function sembrarRelevosDePrueba(relevos: RelevosService, mock: MockDataSe
   // Esperanza (2): 20 relevos, ningún costalero colocado
   relevos.configurar('2', 20);
 
+  // Cristo de las Aguas (6, histórico): 4 relevos vacíos, para probar «Copiar paso»
+  relevos.configurar('6', 4);
+
   // Gran Poder (3): 20 relevos; solo Salida, Relevo 1 y Entrada tienen gente.
   // Las trabajaderas 6 y 7 se vacían a mano para que sus costaleros queden fuera de todos los relevos.
   relevos.configurar('3', 20);

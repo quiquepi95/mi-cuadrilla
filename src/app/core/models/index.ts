@@ -22,6 +22,8 @@ export interface Paso {
   num_trabajaderas: number; // Número total de trabajaderas
   capacidad_trabajadera: number; // Costaleros que caben en cada trabajadera (igual en todas)
   color?: string;           // Color del paso elegido por el capataz (hex)
+  historico_manual?: boolean; // El capataz lo ha pasado a histórico a mano (antes de que pase la fecha de procesión)
+  fecha_historico?: string;   // Día (ISO) en que se pasó a histórico a mano
   fecha_procesion?: string; // Fecha de la procesión (ISO, opcional)
   created_at: string;
   updated_at: string;

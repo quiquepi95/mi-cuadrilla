@@ -1,0 +1,35 @@
+# Evita que Supabase pause el proyecto gratuito por inactividad (7 días sin peticiones).
+# Llama a la función public.ping() de la base de datos cada 3 días.
+#
+# Hace falta crear dos "secrets" en GitHub (Settings → Secrets and variables → Actions):
+#   SUPABASE_URL  = https://xxxx.supabase.co
+#   SUPABASE_KEY  = la clave publishable (sb_publishable_...). Nunca la secret ni la service_role.
+name: Supabase ping
+
+on:
+  schedule:
+    - cron: '0 7 */3 * *'   # a las 07:00 UTC, cada 3 días
+  workflow_dispatch:         # también se puede lanzar a mano desde la pestaña Actions
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar a public.ping()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_URL}" ] || [ -z "${SUPABASE_KEY}" ]; then
+            echo "Faltan los secrets SUPABASE_URL y SUPABASE_KEY" >&2
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error --max-time 30 \
+            -X POST "${SUPABASE_URL}/rest/v1/rpc/ping" \
+            -H "apikey: ${SUPABASE_KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{}'
+          echo

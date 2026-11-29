@@ -147,3 +147,16 @@
   font-size: 0.85rem; font-weight: 600; color: var(--mc-warning);
   ion-icon { font-size: 1.1rem; }
 }
+
+// ---- Paso histórico (solo lectura) ----
+.estado-lectura {
+  font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 20px;
+  color: var(--mc-text-muted); border: 1px solid var(--mc-border); white-space: nowrap;
+  &.presente    { color: var(--mc-success); border-color: var(--mc-success); background: var(--mc-success-subtle); }
+  &.ausente     { color: var(--mc-danger);  border-color: var(--mc-danger);  background: var(--mc-danger-subtle); }
+  &.justificada { color: var(--mc-warning); border-color: var(--mc-warning); }
+}
+
+.nota-lectura {
+  flex-basis: 100%; margin: 4px 0 0; font-size: 0.8rem; color: var(--mc-text-muted);
+}

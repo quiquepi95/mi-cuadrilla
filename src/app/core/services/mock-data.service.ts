@@ -32,6 +32,13 @@ const ENSAYOS_PRUEBA_EXTRA: Ensayo[] = [
 ];
 
 const ASISTENCIAS_PRUEBA_EXTRA: Asistencia[] = [
+  // Histórico (paso 6, ensayo eh6-1): lista completa, con una ausencia y una justificada
+  { id: 'xh1', ensayo_id: 'eh6-1', costalero_id: 'ch6-1', estado: 'presente',    notas: '',            created_at: '' },
+  { id: 'xh2', ensayo_id: 'eh6-1', costalero_id: 'ch6-2', estado: 'presente',    notas: '',            created_at: '' },
+  { id: 'xh3', ensayo_id: 'eh6-1', costalero_id: 'ch6-3', estado: 'ausente',     notas: 'Sin avisar',  created_at: '' },
+  { id: 'xh4', ensayo_id: 'eh6-1', costalero_id: 'ch6-4', estado: 'justificada', notas: 'Viaje',       created_at: '' },
+  { id: 'xh5', ensayo_id: 'eh6-1', costalero_id: 'ch6-5', estado: 'presente',    notas: '',            created_at: '' },
+  { id: 'xh6', ensayo_id: 'eh6-1', costalero_id: 'ch6-6', estado: 'presente',    notas: '',            created_at: '' },
   // e12 (Cristo, pasado): lista COMPLETA (los 13 costaleros activos marcados)
   { id: 'x5',  ensayo_id: 'e12', costalero_id: 'c3',  estado: 'presente',    notas: '',        created_at: '' },
   { id: 'x6',  ensayo_id: 'e12', costalero_id: 'c4',  estado: 'presente',    notas: '',        created_at: '' },
@@ -65,7 +72,9 @@ export class MockDataService {
     // Pasos de prueba para los relevos
     { id: '4', nombre: 'Cristo del Perdón',                   descripcion: 'Prueba de relevos: 4x3 con 6 costaleros que salen en el segundo relevo.', imagen_url: '', owner_id: 'user-1', num_trabajaderas: 4, capacidad_trabajadera: 3, color: '#2e7d6b', created_at: '2026-01-01', updated_at: '2026-01-01' },
     { id: '5', nombre: 'Virgen de la Alegría',                descripcion: 'Prueba de relevos: 4x3 con dos cuadrillas completas.',                   imagen_url: '', owner_id: 'user-1', num_trabajaderas: 4, capacidad_trabajadera: 3, color: '#2a5d9f', created_at: '2026-01-01', updated_at: '2026-01-01' },
-  ];
+    // Pasos históricos de prueba (procesión ya pasada)
+    { id: '6', nombre: 'Cristo de las Aguas',                 descripcion: 'Histórico de prueba: 3x3, procesión de 2025.',                           imagen_url: '', owner_id: 'user-1', num_trabajaderas: 3, capacidad_trabajadera: 3, color: '#3a7ca5', fecha_procesion: '2025-04-03', created_at: '2025-01-10', updated_at: '2025-04-04' },
+    { id: '7', nombre: 'Virgen de la Esperanza',              descripcion: 'Histórico de prueba: mismo nombre que un paso actual, procesión de 2025.', imagen_url: '', owner_id: 'user-1', num_trabajaderas: 3, capacidad_trabajadera: 5, color: '#7b3f9e', fecha_procesion: '2025-04-17', created_at: '2025-01-10', updated_at: '2025-04-18' },  ];
 
   trabajaderas: Trabajadera[] = [
     // Cristo (paso 1)
@@ -105,6 +114,13 @@ export class MockDataService {
     { id: 'tc2', paso_id: '5', numero: 2, diferencia_altura_cm: 1, created_at: '', updated_at: '' },
     { id: 'tc3', paso_id: '5', numero: 3, diferencia_altura_cm: 2, created_at: '', updated_at: '' },
     { id: 'tc4', paso_id: '5', numero: 4, diferencia_altura_cm: 4, created_at: '', updated_at: '' },
+    // Históricos (pasos 6 y 7)
+    { id: 'th6-1', paso_id: '6', numero: 1, diferencia_altura_cm: 0, created_at: '', updated_at: '' },
+    { id: 'th6-2', paso_id: '6', numero: 2, diferencia_altura_cm: 2, created_at: '', updated_at: '' },
+    { id: 'th6-3', paso_id: '6', numero: 3, diferencia_altura_cm: 3, created_at: '', updated_at: '' },
+    { id: 'th7-1', paso_id: '7', numero: 1, diferencia_altura_cm: 0, created_at: '', updated_at: '' },
+    { id: 'th7-2', paso_id: '7', numero: 2, diferencia_altura_cm: 3, created_at: '', updated_at: '' },
+    { id: 'th7-3', paso_id: '7', numero: 3, diferencia_altura_cm: 5, created_at: '', updated_at: '' },
   ];
 
   costaleros: Costalero[] = [
@@ -164,10 +180,25 @@ export class MockDataService {
 
     // ── COSTALEROS DE PRUEBA PARA RELEVOS (Gran Poder, paso 4 y paso 5) ──
     ...COSTALEROS_PRUEBA_RELEVOS,
+    // Históricos (pasos 6 y 7)
+    { id: 'ch6-1', persona_id: PID_ANTONIO, paso_id: '6', trabajadera_id: 'th6-1', nombre: 'Antonio', apellidos: 'García Pérez', telefono: '', calzo_cm: 0, es_aspirante: false, activo: true, posicion: 1, notas: '', created_at: '', updated_at: '' },
+    { id: 'ch6-2', persona_id: PID_MANUEL, paso_id: '6', trabajadera_id: 'th6-1', nombre: 'Manuel', apellidos: 'López Ruiz', telefono: '', calzo_cm: 0.5, es_aspirante: false, activo: true, posicion: 2, notas: '', created_at: '', updated_at: '' },
+    { id: 'ch6-3', persona_id: PID_FRANCISCO, paso_id: '6', trabajadera_id: 'th6-2', nombre: 'Francisco', apellidos: '', telefono: '', calzo_cm: 1, es_aspirante: false, activo: true, posicion: 1, notas: '', created_at: '', updated_at: '' },
+    { id: 'ch6-4', persona_id: PID_JOSE, paso_id: '6', trabajadera_id: 'th6-2', nombre: 'José', apellidos: '', telefono: '', calzo_cm: 1, es_aspirante: false, activo: true, posicion: 2, notas: '', created_at: '', updated_at: '' },
+    { id: 'ch6-5', persona_id: PID_ENRIQUE, paso_id: '6', trabajadera_id: 'th6-3', nombre: 'Enrique', apellidos: '', telefono: '', calzo_cm: 2, es_aspirante: false, activo: true, posicion: 1, notas: '', created_at: '', updated_at: '' },
+    { id: 'ch6-6', persona_id: PID_CARLOS, paso_id: '6', trabajadera_id: 'th6-3', nombre: 'Carlos', apellidos: '', telefono: '', calzo_cm: 2, es_aspirante: false, activo: true, posicion: 2, notas: '', created_at: '', updated_at: '' },
+    { id: 'ch7-1', persona_id: PID_MIGUEL, paso_id: '7', trabajadera_id: 'th7-1', nombre: 'Miguel', apellidos: '', telefono: '', calzo_cm: 0, es_aspirante: false, activo: true, posicion: 1, notas: '', created_at: '', updated_at: '' },
+    { id: 'ch7-2', persona_id: PID_LUIS, paso_id: '7', trabajadera_id: 'th7-1', nombre: 'Luis', apellidos: '', telefono: '', calzo_cm: 0, es_aspirante: false, activo: true, posicion: 2, notas: '', created_at: '', updated_at: '' },
+    { id: 'ch7-3', persona_id: PID_RAFAEL, paso_id: '7', trabajadera_id: 'th7-2', nombre: 'Rafael', apellidos: '', telefono: '', calzo_cm: 1, es_aspirante: false, activo: true, posicion: 1, notas: '', created_at: '', updated_at: '' },
+    { id: 'ch7-4', persona_id: PID_DAVID, paso_id: '7', trabajadera_id: 'th7-2', nombre: 'David', apellidos: '', telefono: '', calzo_cm: 1, es_aspirante: false, activo: true, posicion: 2, notas: '', created_at: '', updated_at: '' },
+    { id: 'ch7-5', persona_id: PID_JAVIER, paso_id: '7', trabajadera_id: 'th7-3', nombre: 'Javier', apellidos: '', telefono: '', calzo_cm: 2, es_aspirante: false, activo: true, posicion: 1, notas: '', created_at: '', updated_at: '' },
   ];
 
   ensayos: Ensayo[] = [
     ...ENSAYOS_PRUEBA_EXTRA,
+    { id: 'eh6-1', paso_id: '6', fecha: '2025-02-12', descripcion: 'Ensayo de trabajaderas', lugar: 'Nave de la hermandad', created_at: '', updated_at: '' },
+    { id: 'eh6-2', paso_id: '6', fecha: '2025-03-12', descripcion: 'Ensayo general',        lugar: 'Calle Feria',          created_at: '', updated_at: '' },
+    { id: 'eh7-1', paso_id: '7', fecha: '2025-03-05', descripcion: 'Primer ensayo',         lugar: 'Casa de hermandad',    created_at: '', updated_at: '' },
     ...ENSAYOS_PRUEBA_RELEVOS,
     { id: 'e1',  paso_id: '1', fecha: '2027-02-10', descripcion: 'Primer ensayo de levantá',  lugar: 'Nave de la hermandad',    created_at: '', updated_at: '' },
     { id: 'e2',  paso_id: '1', fecha: '2027-02-17', descripcion: 'Ensayo de chicotá larga',   lugar: 'Nave de la hermandad',    created_at: '', updated_at: '' },
@@ -228,7 +259,85 @@ export class MockDataService {
   // MÉTODOS
   // ----------------------------------------------------------
 
-  getPasos(): Paso[] { return this.pasos; }
+  /**
+   * Un paso es histórico cuando su fecha de procesión ya ha pasado o cuando el capataz lo ha pasado a histórico
+   * a mano. Sin fecha y sin marcar, sigue vigente.
+   */
+  esHistorico(paso: Paso): boolean {
+    return !!paso.historico_manual || (!!paso.fecha_procesion && paso.fecha_procesion < hoyLocal());
+  }
+
+  /** Pasa un paso a histórico a mano. Se puede deshacer con eabrirPaso mientras no pase su fecha de procesión. */
+  archivarPaso(id: string) {
+    const p = this.getPaso(id);
+    if (!p) return;
+    p.historico_manual = true;
+    p.fecha_historico = hoyLocal();
+    p.updated_at = new Date().toISOString();
+  }
+
+  /** ¿Se puede reabrir? Solo si es histórico por haberlo marcado a mano y su fecha de procesión no ha pasado. */
+  puedeReabrir(paso: Paso): boolean {
+    return !!paso.historico_manual && !(paso.fecha_procesion && paso.fecha_procesion < hoyLocal());
+  }
+
+  reabrirPaso(id: string) {
+    const p = this.getPaso(id);
+    if (!p || !this.puedeReabrir(p)) return;
+    p.historico_manual = false;
+    p.fecha_historico = undefined;
+    p.updated_at = new Date().toISOString();
+  }
+
+  /**
+   * Fecha con la que un paso histórico se ordena y se agrupa por año: la de su procesión si ya pasó;
+   * si lo pasó a histórico el capataz antes de la procesión, el día en que lo hizo.
+   */
+  fechaDeHistorico(paso: Paso): string {
+    const f = paso.fecha_procesion;
+    if (f && f < hoyLocal()) return f;
+    return paso.fecha_historico ?? f ?? '';
+  }
+
+  /** Pasos vigentes (los históricos no salen aquí: tienen su propia pantalla) */
+  getPasos(): Paso[] { return this.pasos.filter(p => !this.esHistorico(p)); }
+
+  /** Pasos históricos, del más reciente al más antiguo */
+  getPasosHistoricos(): Paso[] {
+    return this.pasos
+      .filter(p => this.esHistorico(p))
+      .sort((a, b) => this.fechaDeHistorico(b).localeCompare(this.fechaDeHistorico(a)));
+  }
+
+  /**
+   * Pasos históricos que coinciden con el texto, sin repetir nombres: si un paso se ha repetido varios años,
+   * sale solo el más reciente. Con el texto vacío salen todos (sirve de desplegable). Ignora mayúsculas y tildes.
+   */
+  buscarPasosHistoricos(texto: string): Paso[] {
+    const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const q = norm(texto);
+    const vistos = new Set<string>();
+    const resultado: Paso[] = [];
+    for (const p of this.getPasosHistoricos()) { // del más reciente al más antiguo
+      const clave = norm(p.nombre);
+      if (vistos.has(clave) || (q && !clave.includes(q))) continue;
+      vistos.add(clave);
+      resultado.push(p);
+    }
+    return resultado.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  }
+
+  /** Costaleros de los pasos vigentes (los de pasos históricos no cuentan como carga ni como "varios pasos") */
+  getCostalerosVigentes(): Costalero[] {
+    const ids = new Set(this.getPasos().map(p => p.id));
+    return this.costaleros.filter(c => ids.has(c.paso_id));
+  }
+
+  /** Ensayos de los pasos vigentes */
+  getEnsayosVigentes(): Ensayo[] {
+    const ids = new Set(this.getPasos().map(p => p.id));
+    return this.ensayos.filter(e => ids.has(e.paso_id));
+  }
 
   getPaso(id: string): Paso | undefined { return this.pasos.find(p => p.id === id); }
 
@@ -315,7 +424,7 @@ export class MockDataService {
   getAsistenciasByEnsayo(ensayoId: string): Asistencia[] { return this.asistencias.filter(a => a.ensayo_id === ensayoId); }
 
   getPasosByPersona(personaId: string): { paso: Paso; costalero: Costalero }[] {
-    return this.costaleros
+    return this.getCostalerosVigentes()
       .filter(c => c.persona_id === personaId)
       .map(c => ({ costalero: c, paso: this.pasos.find(p => p.id === c.paso_id)! }))
       .filter(r => r.paso);

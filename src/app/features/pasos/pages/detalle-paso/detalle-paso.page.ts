@@ -1,6 +1,6 @@
 import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, ActivatedRoute } from '@angular/router';
+import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import { MockDataService } from '../../../../core/services/mock-data.service';
 import { hoyLocal } from '../../../../core/utils/fechas';
@@ -18,6 +18,7 @@ import { TableroRelevosComponent } from '../../../relevos/components/tablero-rel
 export class DetallePasoPage implements OnInit, AfterViewInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private mock = inject(MockDataService);
+  private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private observadorTabs?: ResizeObserver;
 
@@ -33,6 +34,13 @@ export class DetallePasoPage implements OnInit, AfterViewInit, OnDestroy {
   // Set de persona_id que aparecen en más de un paso
   private personasEnVariosPasos = new Set<string>();
 
+  /** El paso ya tuvo su procesión: la flecha de volver lleva a la pantalla de históricos */
+  esHistorico = false;
+  /** Se puede reabrir (se pasó a histórico a mano y su fecha de procesión no ha pasado) */
+  puedeReabrir = false;
+  /** Panel de confirmación de «Pasar a histórico» */
+  confirmandoHistorico = false;
+
   ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id') || '1';
     const tab = this.route.snapshot.queryParamMap.get('tab');
@@ -40,6 +48,8 @@ export class DetallePasoPage implements OnInit, AfterViewInit, OnDestroy {
       this.activeTab = tab;
     }
     this.paso        = this.mock.getPaso(id);
+    this.esHistorico = !!this.paso && this.mock.esHistorico(this.paso);
+    this.puedeReabrir = !!this.paso && this.mock.puedeReabrir(this.paso);
     this.trabajaderas = this.mock.getTrabajaderasByPaso(id);
     this.costaleros  = this.mock.getCostalerosByPaso(id, false)
       // Activos primero; los inactivos van al final (el orden por calzo/apellido se mantiene)
@@ -48,7 +58,7 @@ export class DetallePasoPage implements OnInit, AfterViewInit, OnDestroy {
 
     // Personas que están ACTIVAS en más de un paso (para badge "Varios pasos")
     const conteo = new Map<string, number>();
-    for (const c of this.mock.costaleros.filter(x => x.activo)) {
+    for (const c of this.mock.getCostalerosVigentes().filter(x => x.activo)) {
       conteo.set(c.persona_id, (conteo.get(c.persona_id) ?? 0) + 1);
     }
     this.personasEnVariosPasos = new Set(
@@ -90,6 +100,18 @@ export class DetallePasoPage implements OnInit, AfterViewInit, OnDestroy {
   desplazarTabs(direccion: 1 | -1) {
     const barra = this.tabsBar?.nativeElement;
     barra?.scrollBy({ left: direccion * barra.clientWidth * 0.6, behavior: 'smooth' });
+  }
+
+  pasarAHistorico() {
+    if (!this.paso) return;
+    this.mock.archivarPaso(this.paso.id);
+    this.router.navigate(['/historico']);
+  }
+
+  reabrir() {
+    if (!this.paso) return;
+    this.mock.reabrirPaso(this.paso.id);
+    this.router.navigate(['/pasos']);
   }
 
   estaEnVariosPasos(c: Costalero): boolean {

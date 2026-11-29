@@ -330,6 +330,29 @@ Cosas hechas pero **no comprobadas todavía en el navegador**. Marcar al probarl
 
 ---
 
+## [0.12.0] - 2026-11-17 · Sesión 12: Ideas nuevas y calendario en los campos de fecha
+
+### ✅ Hecho
+- **Icono de calendario** en todos los campos de fecha (fecha de procesión, ensayos y filtros de la lista de ensayos). En el móvil el campo mostraba una flecha de desplegable. Ahora se ve un calendario dorado y al pulsar se abre el selector nativo de siempre. La regla está una sola vez en src/global.scss, y se han quitado las cuatro copias que había en las pantallas
+- **Pantalla «Pasos históricos»** (menú «Históricos», ruta `/historico`): lista los pasos cuya fecha de procesión ya pasó, agrupados por año (el más reciente primero), con fecha, trabajaderas, costaleros y ensayos. Al pulsar uno se abre su ficha y la flecha «volver» (y el botón atrás del móvil) regresa a esta pantalla. Un paso es histórico si `fecha_procesion < hoy`; sin fecha sigue vigente
+- **Los pasos históricos son de solo lectura:** en su ficha se ocultan Editar, Añadir costalero, Nuevo ensayo, editar ensayo e Invitar auxiliar, y los costaleros dejan de ser enlaces. Sale un aviso arriba. La pestaña Relevos se ve sin poder crear, sugerir, copiar, vaciar, cambiar el número, editar calles o marchas ni colocar gente (`soloLectura` en `TableroRelevosComponent`). **El pase de lista se puede ver** (botón «Ver lista» en cada ensayo): sale como «Lista de asistencia», con el estado de cada costalero y su nota, sin botones ni «Guardar». Una guardia de rutas (`pasoEditableGuard`, `core/guards/`) devuelve a la ficha si se intenta abrir a mano una pantalla de edición de un paso histórico (editar paso, añadir costalero, ficha del costalero, crear o editar ensayo)
+- **Fecha de procesión por defecto:** si al crear o editar un paso no se pone fecha, se guarda el **siguiente 1 de junio posterior a hoy** (`fechaProcesionPorDefecto()` en `core/utils/fechas.ts`; hoy 15/12/2026 da 01/06/2027). Bajo el campo, un aviso (`AvisoFechaProcesionComponent`) explica qué fecha se pondrá, que al día siguiente el paso pasa a «Pasos históricos» y queda solo de lectura, y que se puede cambiar editando el paso antes. Si se elige una fecha ya pasada, avisa de que el paso nacerá como histórico
+- **Copiar un paso** (`/pasos/:id/copiar`, botón «Copiar» en cada tarjeta de históricos y «Copiar paso» en su ficha): crea un paso nuevo con otro nombre y fecha de procesión (con el aviso de la fecha por defecto) y casillas para elegir qué se copia: **color, trabajaderas** (número, costaleros por trabajadera y diferencias de altura), **ensayos** (solo nombre y lugar; las fechas quedan vacías) y **cantidad de relevos** (vacíos; necesita las trabajaderas). Los costaleros y las asistencias nunca se copian. Lógica en `CopiarPasoService`
+- **Sugerencias al crear un paso:** el campo Nombre muestra, al enfocarlo o al escribir, «Pasos que ya has tenido» (histórico, un solo nombre aunque se repita en varios años; sale el más reciente), a modo de desplegable. Al elegir uno se rellenan nombre y hermandad y se ofrece «Copiar datos» (lleva a la pantalla de copiar)
+- **Pasar a histórico a mano:** botón «Pasar a histórico» en la ficha de un paso vigente, con confirmación. El paso queda de solo lectura y sale en Históricos (agrupado por el año en que se pasó a histórico, o el de su procesión si ya pasó). Mientras su fecha de procesión no haya pasado, la ficha tiene «Reabrir paso» (vuelve a Mis Pasos). Campos nuevos en `Paso`: `historico_manual` y `fecha_historico`
+- **Supabase, fase 1 (preparada):** URL y clave publishable en `src/environments/environment.ts` y `environment.prod.ts`. Esquema completo en `supabase/schema.sql`: 9 tablas, auditoría `idate`/`iuser`/`udate`/`uuser` con trigger (`auth.uid()`), RLS por capataz (cada uno solo ve lo suyo; las filas hijas se comprueban contra su paso), sin acceso anónimo y función `public.ping()`. Tarea programada `.github/workflows/supabase-ping.yml` para que el proyecto no se pause. **Falta ejecutar el SQL** y crear los secrets en GitHub. La app sigue con datos de prueba: todavía no usa Supabase
+- Los pasos históricos **ya no salen** en Mis Pasos, Ensayos, estadísticas ni en la carga de relevos / insignia «varios pasos» (`getPasos()`, `getCostalerosVigentes()` y `getEnsayosVigentes()` en `MockDataService`)
+- Datos de prueba: dos pasos históricos de 2025 (6. Cristo de las Aguas, 7. Virgen de la Esperanza, con el mismo nombre que el paso 2 para probar repetidos) con trabajaderas, costaleros y ensayos
+- Decididas las ideas nuevas (ver "Pendiente / Futuro" en CONTEXT.md): campos de auditoría, fecha de procesión por defecto, pasos históricos con copia, sugerencia de pasos al crear, ping automático a Supabase y publicar solo como web
+
+### 📍 Estado actual
+> Compila y pasa el lint. Falta ver el icono y la pantalla de históricos en el móvil. Falta probar en el móvil el copiado, las sugerencias y el histórico manual. Las ideas nuevas están anotadas y sin implementar, salvo el icono del calendario.
+
+### ⏭ Pendiente
+- [ ] Copiar un paso desde históricos (color, trabajaderas, ensayos sin fecha y número de relevos; sin costaleros) y sugerencias al crear un paso
+- [ ] Campos de auditoría (`idate`, `iuser`, `udate`, `uuser`) en el esquema de Supabase (fase 1)
+
+---
 ## [0.11.0] - 2026-11-16 – Sesión 11: Duplicados de dos en dos
 
 ### Hecho

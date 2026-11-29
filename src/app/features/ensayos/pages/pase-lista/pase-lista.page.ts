@@ -29,6 +29,9 @@ export class PaseListaPage implements OnInit {
   trabajaderas: Trabajadera[] = [];
   guardado = false;
 
+  /** El paso es histórico: la lista se puede consultar, pero no modificar */
+  soloLectura = false;
+
   /** Página a la que volver (por ejemplo "/ensayos"). Vacío = pestaña Ensayos del paso */
   origen = '';
 
@@ -38,6 +41,8 @@ export class PaseListaPage implements OnInit {
     this.ensayo = this.mock.getEnsayo(ensayoId);
 
     if (this.ensayo) {
+      const paso = this.mock.getPaso(this.ensayo.paso_id);
+      this.soloLectura = !!paso && this.mock.esHistorico(paso);
       const asistencias = this.mock.getAsistenciasByEnsayo(ensayoId);
       this.trabajaderas = this.mock.getTrabajaderasByPaso(this.ensayo.paso_id);
       const costaleros  = this.mock.getCostalerosByPaso(this.ensayo.paso_id);
@@ -69,6 +74,7 @@ export class PaseListaPage implements OnInit {
 
   /** Marca el estado; si se pulsa el mismo botón otra vez, se desmarca */
   setEstado(costalero: CostaleroConAsistencia, estado: EstadoAsistencia) {
+    if (this.soloLectura) return;
     costalero.estado = costalero.estado === estado ? null : estado;
     this.guardado = false;
   }
@@ -85,7 +91,7 @@ export class PaseListaPage implements OnInit {
   }
 
   guardar() {
-    if (!this.ensayo) return;
+    if (!this.ensayo || this.soloLectura) return;
 
     for (const c of this.costaleros) {
       if (c.estado === null) {
@@ -100,6 +106,15 @@ export class PaseListaPage implements OnInit {
 
     this.guardado = true;
     setTimeout(() => { this.guardado = false; }, 2500);
+  }
+
+  etiquetaEstado(c: CostaleroConAsistencia): string {
+    switch (c.estado) {
+      case 'presente': return 'Presente';
+      case 'ausente': return 'Ausente';
+      case 'justificada': return 'Justificada';
+      default: return 'Sin marcar';
+    }
   }
 
   getPresentes(): number { return this.costaleros.filter(c => c.estado === 'presente').length; }

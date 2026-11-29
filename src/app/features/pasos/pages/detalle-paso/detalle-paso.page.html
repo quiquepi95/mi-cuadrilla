@@ -1,7 +1,7 @@
 @if (paso) {
   <div class="page-container">
     <!-- Volver: barra fija arriba mientras se hace scroll -->
-    <app-volver-fijo ruta="/pasos" texto="Mis Pasos"></app-volver-fijo>
+    <app-volver-fijo [ruta]="esHistorico ? '/historico' : '/pasos'" [texto]="esHistorico ? 'Pasos históricos' : 'Mis Pasos'"></app-volver-fijo>
     <!-- Header del paso con su color -->
     <div class="paso-hero" [style.border-left-color]="paso.color || 'var(--mc-accent)'">
       <div class="paso-hero-left">
@@ -14,12 +14,50 @@
         </div>
       </div>
       <div class="paso-hero-actions">
-        <a class="btn-outline" [routerLink]="['/pasos', paso.id, 'editar']">
-          <ion-icon name="settings-outline"></ion-icon>
-          Editar
-        </a>
+        @if (!esHistorico) {
+          <a class="btn-outline" [routerLink]="['/pasos', paso.id, 'editar']">
+            <ion-icon name="settings-outline"></ion-icon>
+            Editar
+          </a>
+          <button type="button" class="btn-outline" (click)="confirmandoHistorico = !confirmandoHistorico">
+            <ion-icon name="time-outline"></ion-icon>
+            Pasar a histórico
+          </button>
+        } @else {
+          <a class="btn-outline" [routerLink]="['/pasos', paso.id, 'copiar']">
+            <ion-icon name="copy-outline"></ion-icon>
+            Copiar paso
+          </a>
+          @if (puedeReabrir) {
+            <button type="button" class="btn-outline" (click)="reabrir()">
+              <ion-icon name="arrow-undo-outline"></ion-icon>
+              Reabrir paso
+            </button>
+          }
+        }
       </div>
     </div>
+    @if (confirmandoHistorico && !esHistorico) {
+      <div class="confirmar-historico">
+        <p>
+          ¿Pasar <strong>{{ paso.nombre }}</strong> a histórico? Quedará solo de lectura: no se podrán añadir costaleros
+          ni modificar ensayos, relevos o datos del paso. Podrás reabrirlo mientras no haya pasado su fecha de procesión.
+        </p>
+        <div class="confirmar-historico-botones">
+          <button type="button" class="btn-primary" (click)="pasarAHistorico()">Sí, pasar a histórico</button>
+          <button type="button" class="btn-outline" (click)="confirmandoHistorico = false">Cancelar</button>
+        </div>
+      </div>
+    }
+    @if (esHistorico) {
+      <p class="aviso-historico">
+        <ion-icon name="time-outline"></ion-icon>
+        <span>
+          Paso histórico: solo se puede consultar. No se pueden añadir costaleros ni modificar ensayos, asistencias, relevos o datos del paso.
+          @if (puedeReabrir) { Como lo pasaste a histórico tú, puedes reabrirlo. }
+        </span>
+      </p>
+    }
     <!-- Stats rápidas del paso -->
     <div class="stats-row">
       <div class="stat-card">
@@ -95,11 +133,13 @@
     <!-- TAB: Trabajaderas y costaleros -->
     @if (activeTab === 'trabajaderas') {
       <div class="tab-content">
-        <div class="tab-actions">
-          <button class="btn-primary" [routerLink]="['/pasos', paso.id, 'costaleros', 'nuevo']">
-            <ion-icon name="person-add-outline"></ion-icon> Añadir costalero
-          </button>
-        </div>
+        @if (!esHistorico) {
+          <div class="tab-actions">
+            <button class="btn-primary" [routerLink]="['/pasos', paso.id, 'costaleros', 'nuevo']">
+              <ion-icon name="person-add-outline"></ion-icon> Añadir costalero
+            </button>
+          </div>
+        }
         <div class="trabajaderas-list">
           @for (t of trabajaderas; track t) {
             <div class="trabajadera-block">
@@ -128,7 +168,8 @@
                     <a
                       class="costalero-item"
                       [class.inactivo]="!c.activo"
-                      [routerLink]="['/pasos', paso.id, 'costaleros', c.id]"
+                      [routerLink]="esHistorico ? null : ['/pasos', paso.id, 'costaleros', c.id]"
+                      [class.lectura]="esHistorico"
                       >
                       <div class="costalero-avatar">
                         {{ c.nombre[0] }}{{ c.apellidos[0] }}
@@ -177,16 +218,18 @@
     <!-- TAB: Ensayos -->
     @if (activeTab === 'ensayos') {
       <div class="tab-content">
-        <div class="tab-actions">
-          <a class="btn-primary" [routerLink]="['/pasos', paso.id, 'ensayos', 'nuevo']">
-            <ion-icon name="calendar-outline"></ion-icon> Nuevo ensayo
-          </a>
-        </div>
+        @if (!esHistorico) {
+          <div class="tab-actions">
+            <a class="btn-primary" [routerLink]="['/pasos', paso.id, 'ensayos', 'nuevo']">
+              <ion-icon name="calendar-outline"></ion-icon> Nuevo ensayo
+            </a>
+          </div>
+        }
         @if (ensayos.length === 0) {
           <div class="empty-state">
             <ion-icon name="calendar-outline" class="empty-icon"></ion-icon>
-            <h3>Sin ensayos todavía</h3>
-            <p class="text-muted">Añade las fechas de los ensayos de este paso.</p>
+            <h3>{{ esHistorico ? 'Sin ensayos' : 'Sin ensayos todavía' }}</h3>
+            <p class="text-muted">{{ esHistorico ? 'Este paso no tiene ensayos.' : 'Añade las fechas de los ensayos de este paso.' }}</p>
           </div>
         }
         <div class="ensayos-list">
@@ -228,16 +271,18 @@
                     [routerLink]="['/ensayos', e.id, 'lista']"
                     >
                     <ion-icon name="checkmark-circle-outline"></ion-icon>
-                    Pasar lista
+                    {{ esHistorico ? 'Ver lista' : 'Pasar lista' }}
                   </a>
                 }
-                <a
-                  class="btn-icon"
-                  [routerLink]="['/pasos', paso.id, 'ensayos', e.id, 'editar']"
-                  title="Editar ensayo"
-                  >
-                  <ion-icon name="pencil-outline"></ion-icon>
-                </a>
+                @if (!esHistorico) {
+                  <a
+                    class="btn-icon"
+                    [routerLink]="['/pasos', paso.id, 'ensayos', e.id, 'editar']"
+                    title="Editar ensayo"
+                    >
+                    <ion-icon name="pencil-outline"></ion-icon>
+                  </a>
+                }
               </div>
             </div>
           }
@@ -246,16 +291,18 @@
     }
     <!-- TAB: Relevos: todos los relevos a la vez -->
     @if (activeTab === 'relevos') {
-      <app-tablero-relevos [pasoId]="paso.id" [color]="paso.color || 'var(--mc-accent)'"></app-tablero-relevos>
+      <app-tablero-relevos [pasoId]="paso.id" [color]="paso.color || 'var(--mc-accent)'" [soloLectura]="esHistorico"></app-tablero-relevos>
     }
     <!-- TAB: Auxiliares -->
     @if (activeTab === 'auxiliares') {
       <div class="tab-content">
-        <div class="tab-actions">
-          <button class="btn-primary">
-            <ion-icon name="person-add-outline"></ion-icon> Invitar auxiliar
-          </button>
-        </div>
+        @if (!esHistorico) {
+          <div class="tab-actions">
+            <button class="btn-primary">
+              <ion-icon name="person-add-outline"></ion-icon> Invitar auxiliar
+            </button>
+          </div>
+        }
         <div class="empty-state">
           <ion-icon name="people-circle-outline" class="empty-icon"></ion-icon>
           <h3>Sin auxiliares aún</h3>

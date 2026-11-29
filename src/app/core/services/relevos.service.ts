@@ -288,7 +288,7 @@ export class RelevosService {
    *  - aspirante
    */
   marcas(c: Costalero): MarcasCostalero {
-    const otrosTuyos = this.mock.costaleros.filter(x => x.persona_id === c.persona_id && x.id !== c.id && x.activo).length;
+    const otrosTuyos = this.mock.getCostalerosVigentes().filter(x => x.persona_id === c.persona_id && x.id !== c.id && x.activo).length;
     const externos = this.personas.buscarPorId(c.persona_id)?.pasos_externos ?? 0;
     return { otrosTuyos, externos, variosPasos: otrosTuyos + externos > 0, aspirante: c.es_aspirante, sinMarcar: this.resumenAsistencia(c.paso_id, c.id)?.sinMarcar ?? 0 };
   }
@@ -306,7 +306,7 @@ export class RelevosService {
 
   /** Pasos que saca una persona en total: los suyos activos (en tus pasos) más los que saca fuera de tu cuadrilla */
   private pasosQueSaca(c: Costalero): number {
-    const propios = this.mock.costaleros.filter(x => x.persona_id === c.persona_id && x.activo).length;
+    const propios = this.mock.getCostalerosVigentes().filter(x => x.persona_id === c.persona_id && x.activo).length;
     return Math.max(1, propios) + (this.personas.buscarPorId(c.persona_id)?.pasos_externos ?? 0);
   }
 

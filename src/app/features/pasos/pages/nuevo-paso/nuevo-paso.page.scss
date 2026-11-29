@@ -108,11 +108,6 @@
     box-shadow: 0 0 0 3px var(--mc-accent-subtle);
   }
 
-  // Estilo del input date en dark mode
-  &[type="date"]::-webkit-calendar-picker-indicator {
-    filter: invert(0.7);
-    cursor: pointer;
-  }
 
   // Input number sin flechas
   &[type="number"]::-webkit-inner-spin-button,
@@ -388,4 +383,80 @@
   .field-row { grid-template-columns: 1fr; }
   .form-actions-final { flex-direction: column-reverse; }
   .btn-primary, .btn-outline { width: 100%; justify-content: center; }
+}
+
+// ---- Sugerencias del histórico ----
+.sugerencias-dropdown {
+  background: var(--mc-bg-elevated);
+  border: 1px solid var(--mc-border);
+  border-radius: 8px;
+  overflow: hidden;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.sugerencias-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mc-text-muted);
+  border-bottom: 1px solid var(--mc-border-subtle);
+}
+
+.sugerencia-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--mc-border-subtle);
+  color: var(--mc-text);
+  font-size: 0.88rem;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  &:last-child { border-bottom: none; }
+  &:hover { background: var(--mc-sidebar-hover); }
+}
+
+.sugerencia-punto { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.sugerencia-nombre { flex: 1; font-weight: 600; }
+.sugerencia-anio { font-size: 0.75rem; color: var(--mc-text-muted); }
+
+.paso-previo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--mc-accent-subtle);
+  border: 1px solid var(--mc-border);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: var(--mc-text-secondary);
+
+  > ion-icon { font-size: 1.05rem; color: var(--mc-accent); flex-shrink: 0; }
+  > span { flex: 1; min-width: 200px; }
+}
+
+.btn-copiar-previo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  background: var(--mc-accent);
+  color: var(--ion-color-primary-contrast, #fff);
+  border: none;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  &:hover { filter: brightness(1.15); }
 }

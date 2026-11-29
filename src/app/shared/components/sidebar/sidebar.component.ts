@@ -34,6 +34,7 @@ export class SidebarComponent implements OnInit {
     { label: 'Mis Pasos',    icon: 'flame-outline',       route: '/pasos'       },
     { label: 'Costaleros',   icon: 'people-outline',      route: '/costaleros'  },
     { label: 'Ensayos',      icon: 'calendar-outline',    route: '/ensayos'     },
+    { label: 'Históricos',   icon: 'time-outline',        route: '/historico'   },
     { label: 'Auxiliares',   icon: 'person-add-outline',  route: '/auxiliares'  },
   ];
 

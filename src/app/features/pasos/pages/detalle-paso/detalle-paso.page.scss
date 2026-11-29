@@ -492,3 +492,23 @@
   margin: 2px 0 0;
   font-style: italic;
 }
+
+// ---- Paso histórico (solo lectura) ----
+.aviso-historico {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 16px; padding: 10px 14px;
+  background: var(--mc-accent-subtle); border: 1px solid var(--mc-border); border-radius: 8px;
+  color: var(--mc-text-secondary); font-size: 0.85rem;
+  ion-icon { font-size: 1.1rem; color: var(--mc-accent); flex-shrink: 0; }
+}
+
+.costalero-item.lectura { cursor: default; }
+
+.confirmar-historico {
+  margin: 0 0 16px; padding: 12px 14px;
+  background: var(--mc-bg-surface); border: 1px solid var(--mc-accent); border-radius: 8px;
+  font-size: 0.85rem; color: var(--mc-text-secondary);
+  p { margin: 0 0 10px; }
+  strong { color: var(--mc-text); }
+}
+.confirmar-historico-botones { display: flex; flex-wrap: wrap; gap: 8px; }
