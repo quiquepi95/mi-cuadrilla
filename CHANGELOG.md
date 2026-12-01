@@ -330,18 +330,22 @@ Cosas hechas pero **no comprobadas todavía en el navegador**. Marcar al probarl
 
 ---
 
-## [0.14.0] — 2026-12-01 · Sesión 14: Pantalla de perfil
+## [0.14.0] — 2026-12-01 · Sesión 14: Pantalla de perfil y despliegue en producción
 
 ### ✅ Hecho
 - **Pantalla de perfil** (`/perfil`, `features/auth/pages/perfil/perfil.page`): muestra la foto de Google (o las iniciales en un círculo dorado si no hay foto), nombre, email y la etiqueta «Cuenta de Google» con el logotipo en color. Botón «Cerrar sesión» con confirmación (mismo comportamiento que el del sidebar). Flecha «volver» fija hacia «Mis Pasos». Versión de la app al pie
 - Ruta `/perfil` añadida al `app-routing.module.ts` (antes redirigía a `Mis Pasos`)
 - Ruta `/perfil` añadida al mapa `rutaPadre` de `core/utils/navegacion.ts` (el botón atrás del móvil vuelve a «Mis Pasos»)
+- **Despliegue en producción:** la app está publicada en **https://mi-cuadrilla.pages.dev** (Cloudflare Pages, plan gratuito). `urlPublica` actualizada en `environment.prod.ts`. Supabase (Site URL y Redirect URLs) y Google Cloud (Orígenes autorizados) actualizados con la nueva URL
+- Script `build:pages` en `package.json` (`npm install && ng build --configuration production`) para que Cloudflare instale las dependencias de Linux antes de compilar
+- Cada push a `main` lanza un nuevo despliegue automático en Cloudflare
 
 ### 📍 Estado actual
-> Compila y pasa el lint. Pendiente de probar en el navegador con sesión iniciada.
+> La app está en producción en **https://mi-cuadrilla.pages.dev**. El login con Google funciona. La pantalla de permisos de Google muestra el dominio de Supabase (pendiente de dominio propio para arreglarlo, no urgente).
 
 ### ⏭ Pendiente
-- [ ] Probar en `http://localhost:8100`
+- [ ] Probar el flujo completo en producción (crear paso, costaleros, pase de lista, relevos)
+- [ ] Probar los enlaces de invitación de auxiliares con dos cuentas
 
 ---
 
