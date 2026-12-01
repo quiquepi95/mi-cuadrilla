@@ -13,7 +13,7 @@
     <form class="form-card" (ngSubmit)="crear()">
       <div class="field" [class.field-error]="nombreInvalido">
         <label class="field-label">Nombre del paso nuevo <span class="required">*</span></label>
-        <input class="field-input" type="text" [(ngModel)]="nombre" name="nombre" autocomplete="off" />
+        <input appContador maxlength="150" class="field-input" type="text" [(ngModel)]="nombre" name="nombre" autocomplete="off" />
         @if (nombreInvalido) {
           <span class="error-msg">El nombre del paso es obligatorio</span>
         }
@@ -58,13 +58,13 @@
         <label class="opcion" [class.opcion-off]="numEnsayos === 0">
           <input type="checkbox" [(ngModel)]="copiarEnsayos" name="copiarEnsayos" [disabled]="numEnsayos === 0" />
           <span class="opcion-texto">
-            <span class="opcion-titulo">Ensayos</span>
+            <span class="opcion-titulo">Eventos</span>
             <span class="opcion-detalle">
               @if (numEnsayos > 0) {
-                {{ numEnsayos }} ensayo{{ numEnsayos !== 1 ? 's' : '' }}, solo con su nombre y lugar. Las fechas se
+                {{ numEnsayos }} evento{{ numEnsayos !== 1 ? 's' : '' }} (ensayos y otros), solo con su nombre, tipo y lugar. Las fechas se
                 dejan vacías para que las pongas tú
               } @else {
-                Este paso no tiene ensayos
+                Este paso no tiene eventos
               }
             </span>
           </span>
@@ -92,9 +92,12 @@
         Los costaleros y las asistencias no se copian. Cada año se apuntan de nuevo quienes se presentan a la igualá.
       </p>
 
+      @if (errorGuardar()) {
+        <p class="error-guardar" role="alert">{{ errorGuardar() }}</p>
+      }
       <div class="form-actions">
         <a class="btn-outline" [routerLink]="['/pasos', origen.id]">Cancelar</a>
-        <button type="submit" class="btn-primary">
+        <button type="submit" class="btn-primary" [disabled]="guardando()">
           <ion-icon name="copy-outline"></ion-icon>
           Crear paso
         </button>

@@ -155,6 +155,7 @@
 }
 .badge-hoy        { background: var(--mc-accent); color: #12121f; }
 .badge-cancelado  { background: var(--mc-bg-elevated); color: var(--mc-text-secondary); border: 1px solid var(--mc-text-muted); }
+.badge-otros       { background: var(--mc-accent-subtle); color: var(--mc-accent); border: 1px solid var(--mc-border); }
 .badge-sin-lista  { background: var(--mc-warning-subtle); color: var(--mc-warning); border: 1px solid var(--mc-warning); }
 
 // ---- Acciones ----
@@ -202,4 +203,18 @@
   .ensayo-card { flex-wrap: wrap; }
   .ensayo-actions { width: 100%; justify-content: flex-end; }
   .page-header .btn-primary { width: 100%; justify-content: center; }
+}
+
+// ---- Notas del evento (por ejemplo, el texto de una charla) ----
+.btn-notas {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 3px 0;
+  background: none; border: none; cursor: pointer; font-family: inherit;
+  font-size: 0.78rem; color: var(--mc-accent);
+  ion-icon { font-size: 0.95rem; }
+  &:hover { text-decoration: underline; }
+}
+.ensayo-notas {
+  margin: 6px 0 0; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere;
+  font-size: 0.84rem; line-height: 1.5; color: var(--mc-text-secondary);
+  background: var(--mc-bg); border-left: 3px solid var(--mc-accent); border-radius: 6px;
 }

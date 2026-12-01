@@ -1,0 +1,139 @@
+.page-container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--mc-text);
+  margin: 0;
+}
+
+/* ── Tarjeta de perfil ── */
+.perfil-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+
+.avatar-grande {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--mc-bg-elevated);
+  border: 2px solid var(--mc-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .iniciales {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--mc-accent);
+    line-height: 1;
+  }
+}
+
+.perfil-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.perfil-nombre {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--mc-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.perfil-email {
+  font-size: 0.85rem;
+  color: var(--mc-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.perfil-proveedor {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--mc-text-muted);
+  margin-top: 4px;
+}
+
+.google-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* ── Tarjeta de acciones ── */
+.acciones-card {
+  padding: 4px 0;
+  margin-bottom: 16px;
+}
+
+.accion-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--mc-text);
+  text-align: left;
+  border-radius: 4px;
+  transition: background 0.15s;
+
+  ion-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    background: var(--mc-bg-elevated);
+  }
+}
+
+.accion-peligro {
+  color: var(--mc-danger, #e55353);
+
+  ion-icon {
+    color: var(--mc-danger, #e55353);
+  }
+}
+
+/* ── Versión ── */
+.app-version {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--mc-text-muted);
+  margin-top: 32px;
+  opacity: 0.6;
+}

@@ -4,6 +4,7 @@ import { Router, RouterModule } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import { FormsModule } from '@angular/forms';
 import { MockDataService } from '../../../../core/services/mock-data.service';
+import { pasaLista } from '../../../../core/utils/eventos';
 import { hoyLocal } from '../../../../core/utils/fechas';
 import { Ensayo, Paso } from '../../../../core/models';
 
@@ -52,6 +53,13 @@ export class ListaEnsayosPage {
   hasta = '';
   soloSinLista = false;
 
+  /** Eventos con las notas desplegadas */
+  notasAbiertas = new Set<string>();
+
+  alternarNotas(id: string) {
+    if (!this.notasAbiertas.delete(id)) this.notasAbiertas.add(id);
+  }
+
   // ---- Nuevo ensayo (elegir paso) ----
   eligiendoPaso = false;
   pasoNuevoId = '';
@@ -82,7 +90,7 @@ export class ListaEnsayosPage {
 
   /** Cuántos costaleros ACTIVOS del paso tienen marcada su asistencia en el ensayo */
   private estadoLista(e: Ensayo, esPasado: boolean): 'completa' | 'incompleta' | 'ninguna' {
-    if (!esPasado || e.cancelado) return 'completa';
+    if (!pasaLista(e) || !esPasado || e.cancelado) return 'completa'; // «otros» no pasa lista
 
     const activos = this.mock.getCostalerosByPaso(e.paso_id);
     if (activos.length === 0) return 'completa'; // nadie a quien pasar lista

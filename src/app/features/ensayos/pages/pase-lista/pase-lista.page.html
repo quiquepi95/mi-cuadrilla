@@ -1,7 +1,7 @@
 @if (ensayo) {
   <div class="page-container">
     <!-- Volver: barra fija arriba mientras se hace scroll -->
-    <app-volver-fijo [ruta]="origen || ['/pasos', ensayo.paso_id]" [queryParams]="origen ? null : { tab: 'ensayos' }" [texto]="origen ? 'Volver a ensayos' : 'Volver al paso'"></app-volver-fijo>
+    <app-volver-fijo [ruta]="origen || ['/pasos', ensayo.paso_id]" [queryParams]="origen ? null : { tab: 'ensayos' }" [texto]="origen ? 'Volver a eventos' : 'Volver al paso'"></app-volver-fijo>
     <div class="page-header">
       <h1 class="page-title">{{ soloLectura ? 'Lista de asistencia' : 'Pase de Lista' }}</h1>
       <p class="page-subtitle">
@@ -29,6 +29,20 @@
         </p>
       }
     </div>
+    <!-- Sin costaleros activos: no hay a quién pasar lista -->
+    @if (costaleros.length === 0) {
+      <div class="empty-state">
+        <ion-icon name="people-outline" class="empty-icon"></ion-icon>
+        <h3>{{ soloLectura ? 'Este paso no tiene costaleros' : 'Todavía no hay costaleros en este paso' }}</h3>
+        @if (!soloLectura) {
+          <p class="text-muted">Añádelos para poder pasar lista.</p>
+          <a class="btn-primary" [routerLink]="['/pasos', ensayo.paso_id, 'costaleros', 'nuevo']">
+            <ion-icon name="person-add-outline"></ion-icon>
+            Añadir costalero
+          </a>
+        }
+      </div>
+    } @else {
     <!-- Resumen -->
     <div class="stats-row">
       <div class="stat-card stat-presente">
@@ -80,7 +94,7 @@
             {{ c.nombre[0] }}{{ c.apellidos[0] }}
           </div>
           <div class="costalero-info">
-            <span class="costalero-nombre">{{ c.nombre }} {{ c.apellidos }}</span>
+            <span class="costalero-nombre">{{ c.nombre }} {{ c.apellidos }}@if (c.alias) { <span class="alias-nombre"> ({{ c.alias }})</span> }</span>
             <div class="costalero-meta">
               <span class="text-muted">T{{ numeroTrabajadera(c) }}</span>
               @if (c.es_aspirante) {
@@ -129,7 +143,7 @@
             }
           } @else if (muestraNota(c)) {
             <div class="nota-wrap">
-              <input
+              <input appContador maxlength="2000"
                 class="nota-input"
                 type="text"
                 [(ngModel)]="c.notas"
@@ -144,6 +158,9 @@
     </div>
     <!-- Guardar -->
     @if (!soloLectura) {
+    @if (errorGuardar()) {
+      <p class="error-guardar" role="alert">{{ errorGuardar() }}</p>
+    }
     <div class="save-bar">
       @if (getSinMarcar() > 0) {
         <span class="aviso-sin-marcar">
@@ -151,11 +168,12 @@
           Quedan {{ getSinMarcar() }} sin marcar
         </span>
       }
-      <button class="btn-save" [class.guardado]="guardado" (click)="guardar()">
-        <ion-icon [name]="guardado ? 'checkmark-done-outline' : 'save-outline'"></ion-icon>
-        {{ guardado ? 'Asistencia guardada' : 'Guardar asistencia' }}
+      <button class="btn-save" [class.guardado]="guardado()" [disabled]="guardando()" (click)="guardar()">
+        <ion-icon [name]="guardado() ? 'checkmark-done-outline' : 'save-outline'"></ion-icon>
+        {{ guardando() ? 'Guardando…' : (guardado() ? 'Asistencia guardada' : 'Guardar asistencia') }}
       </button>
     </div>
+    }
     }
   </div>
 }

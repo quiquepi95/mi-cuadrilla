@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
+import { ContadorCaracteresDirective } from '../../../../shared/directives/contador-caracteres.directive';
 
 import { RouterModule, Router, ActivatedRoute } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
@@ -6,7 +7,9 @@ import { FormsModule } from '@angular/forms';
 import { MockDataService } from '../../../../core/services/mock-data.service';
 import { VolverFijoComponent } from '../../../../shared/components/volver-fijo/volver-fijo.component';
 import { PersonasService, Persona } from '../../../../core/services/personas.service';
-import { Trabajadera, Paso } from '../../../../core/models';
+import { CostalerosRepository } from '../../../../core/services/costaleros.repository';
+import { MENSAJE_ERROR_GUARDAR } from '../../../../core/services/pasos.repository';
+import { Trabajadera, Paso, Costalero } from '../../../../core/models';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 
@@ -15,7 +18,7 @@ export type AlertaDuplicado = 'telefono_existe' | 'nombre_similar' | null;
 @Component({
   selector: 'app-nuevo-costalero',
   standalone: true,
-  imports: [RouterModule, IonicModule, FormsModule, VolverFijoComponent],
+  imports: [RouterModule, IonicModule, FormsModule, VolverFijoComponent, ContadorCaracteresDirective],
   templateUrl: './nuevo-costalero.page.html',
   styleUrls: ['./nuevo-costalero.page.scss'],
 })
@@ -24,6 +27,10 @@ export class NuevoCostaleroPage implements OnInit, OnDestroy {
   private router = inject(Router);
   private mock = inject(MockDataService);
   private personas = inject(PersonasService);
+  private costalerosRepo = inject(CostalerosRepository);
+  private cdr = inject(ChangeDetectorRef);
+  /** Para descartar las respuestas de búsquedas antiguas si llegan fuera de orden */
+  private numBusqueda = 0;
 
 
   paso?: Paso;
@@ -49,7 +56,8 @@ export class NuevoCostaleroPage implements OnInit, OnDestroy {
 
   // ---- Estado ----
   submitted  = false;
-  guardando  = false;
+  guardando  = signal(false);
+  errorGuardar = signal('');
 
   private busqueda$ = new Subject<string>();
   private destroy$  = new Subject<void>();
@@ -65,9 +73,30 @@ export class NuevoCostaleroPage implements OnInit, OnDestroy {
       distinctUntilChanged(),
       takeUntil(this.destroy$),
     ).subscribe(texto => {
+      // Un auxiliar busca en su catálogo y en el del dueño del paso (en la base de datos); el dueño, en el suyo
+      if (this.paso && !this.mock.esDueno(this.paso)) {
+        void this.buscarEnLosDosCatalogos(texto);
+        return;
+      }
       this.sugerencias       = this.personas.buscar(texto);
       this.mostrarSugerencias = this.sugerencias.length > 0;
     });
+  }
+
+  private async buscarEnLosDosCatalogos(texto: string) {
+    const mia = ++this.numBusqueda;
+    let encontradas: Persona[] = [];
+    if (texto.trim().length >= 2) {
+      try {
+        encontradas = await this.costalerosRepo.buscarPersonas(this.paso!.id, texto);
+      } catch {
+        encontradas = [];
+      }
+    }
+    if (mia !== this.numBusqueda) return; // ya hay una búsqueda más reciente
+    this.sugerencias = encontradas;
+    this.mostrarSugerencias = encontradas.length > 0;
+    this.cdr.detectChanges();
   }
 
   ngOnDestroy() {
@@ -148,6 +177,22 @@ export class NuevoCostaleroPage implements OnInit, OnDestroy {
     this.personaDuplicada = undefined;
   }
 
+  // ---- Una persona solo puede estar una vez en cada paso ----
+  /** Registro que la persona vinculada ya tiene en este paso (activo o de baja), si lo tiene */
+  get registroEnElPaso(): Costalero | undefined {
+    if (!this.personaSeleccionada || !this.paso) return undefined;
+    return this.mock.costaleros.find(c => c.persona_id === this.personaSeleccionada!.id && c.paso_id === this.paso!.id);
+  }
+
+  /** Para marcar en las sugerencias a quien ya está en este paso */
+  yaEstaEnElPaso(p: Persona): boolean {
+    return !!this.paso && this.mock.costaleros.some(c => c.persona_id === p.id && c.paso_id === this.paso!.id);
+  }
+
+  numeroTrabajadera(c: Costalero): number | undefined {
+    return this.trabajaderas.find(t => t.id === c.trabajadera_id)?.numero;
+  }
+
   // ---- Getters de validación ----
   get nombreInvalido():      boolean { return this.submitted && !this.nombre.trim(); }
   get apellidosInvalido():   boolean { return this.submitted && !this.apellidos.trim(); }
@@ -159,43 +204,40 @@ export class NuevoCostaleroPage implements OnInit, OnDestroy {
   }
 
   // ---- Guardar ----
-  guardar() {
+  async guardar() {
     this.submitted = true;
-    if (!this.nombre.trim() || !this.apellidos.trim() || !this.trabajaderaId) return;
-    this.guardando = true;
+    if (!this.nombre.trim() || !this.apellidos.trim() || !this.trabajaderaId || this.guardando()) return;
+    if (this.registroEnElPaso) return; // el aviso ya explica por qué no se puede añadir
+    this.guardando.set(true);
+    this.errorGuardar.set('');
 
-    // Resolver persona_id
-    let personaId: string;
-    if (this.personaSeleccionada) {
-      personaId = this.personaSeleccionada.id;
-    } else {
-      // Crear persona nueva
-      const nueva = this.personas.crearPersona({
-        nombre:    this.nombre.trim(),
-        apellidos: this.apellidos.trim(),
-        telefono:  this.telefono.trim(),
-        alias:     this.alias.trim() || undefined,
+    try {
+      // Persona que ya existe (elegida por autocompletar) o persona nueva
+      const origen = this.personaSeleccionada
+        ? { personaId: this.personaSeleccionada.id }
+        : {
+            nueva: {
+              nombre:    this.nombre.trim(),
+              apellidos: this.apellidos.trim(),
+              telefono:  this.telefono.trim(),
+              alias:     this.alias.trim() || undefined,
+            },
+          };
+
+      await this.costalerosRepo.crearCostalero(origen, this.paso!.id, {
+        trabajadera_id: this.trabajaderaId,
+        calzo_cm:       this.calzo_cm ?? 0,
+        es_aspirante:   this.es_aspirante,
       });
-      personaId = nueva.id;
+    } catch (e) {
+      // 23505 = la base de datos ya tiene a esa persona en este paso
+      const yaEsta = (e as { code?: string } | null)?.code === '23505';
+      this.errorGuardar.set(yaEsta ? 'Esa persona ya está en este paso.' : MENSAJE_ERROR_GUARDAR);
+      this.guardando.set(false);
+      return;
     }
 
-    const nuevoId = `c-${Date.now()}`;
-    this.mock.costaleros.push({
-      id:             nuevoId,
-      persona_id:     personaId,
-      paso_id:        this.paso!.id,
-      trabajadera_id: this.trabajaderaId,
-      nombre:         this.nombre.trim(),
-      apellidos:      this.apellidos.trim(),
-      telefono:       this.telefono.trim(),
-      calzo_cm:       this.calzo_cm ?? 0,
-      es_aspirante:   this.es_aspirante,
-      activo:         true,
-      notas:          '',
-      created_at:     new Date().toISOString(),
-      updated_at:     new Date().toISOString(),
-    });
-
+    this.guardando.set(false);
     this.router.navigate(['/pasos', this.paso!.id]);
   }
 }

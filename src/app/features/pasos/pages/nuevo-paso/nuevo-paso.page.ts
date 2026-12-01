@@ -1,17 +1,23 @@
-import { ChangeDetectorRef, Component, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, inject, signal } from '@angular/core';
+import { ContadorCaracteresDirective } from '../../../../shared/directives/contador-caracteres.directive';
 
 import { RouterModule, Router } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import { FormsModule } from '@angular/forms';
 import { MockDataService } from '../../../../core/services/mock-data.service';
+import { PasosRepository, MENSAJE_ERROR_GUARDAR } from '../../../../core/services/pasos.repository';
+import { EnsayosRepository } from '../../../../core/services/ensayos.repository';
 import { VolverFijoComponent } from '../../../../shared/components/volver-fijo/volver-fijo.component';
 import { AtrasService } from '../../../../core/services/atras.service';
-import { Paso } from '../../../../core/models';
+import { Paso, TipoEvento } from '../../../../core/models';
 import { COLORES_PRESET } from '../../../../core/constants/colores';
 import { fechaProcesionPorDefecto } from '../../../../core/utils/fechas';
+import { pasaLista } from '../../../../core/utils/eventos';
+import { SelectorTipoEventoComponent } from '../../../../shared/components/selector-tipo-evento/selector-tipo-evento.component';
 import { AvisoFechaProcesionComponent } from '../../../../shared/components/aviso-fecha-procesion/aviso-fecha-procesion.component';
 
 interface EnsayoForm {
+  tipo: TipoEvento;
   descripcion: string;
   fecha: string;
   lugar: string;
@@ -20,12 +26,14 @@ interface EnsayoForm {
 @Component({
   selector: 'app-nuevo-paso',
   standalone: true,
-  imports: [RouterModule, IonicModule, FormsModule, VolverFijoComponent, AvisoFechaProcesionComponent],
+  imports: [RouterModule, IonicModule, FormsModule, VolverFijoComponent, AvisoFechaProcesionComponent, ContadorCaracteresDirective, SelectorTipoEventoComponent],
   templateUrl: './nuevo-paso.page.html',
   styleUrls: ['./nuevo-paso.page.scss'],
 })
 export class NuevoPasoPage implements OnDestroy {
   private mock = inject(MockDataService);
+  private pasosRepo = inject(PasosRepository);
+  private ensayosRepo = inject(EnsayosRepository);
   private router = inject(Router);
   private atras = inject(AtrasService);
   private cdr = inject(ChangeDetectorRef);
@@ -122,18 +130,23 @@ export class NuevoPasoPage implements OnDestroy {
 
   // ---- Paso 2: ensayos ----
   agregarEnsayo() {
-    const num = this.ensayos.length + 1;
-    this.ensayos.push({ descripcion: `Ensayo ${num}`, fecha: '', lugar: '' });
+    const num = this.ensayos.filter(pasaLista).length + 1; // «otros» no cuenta en la numeración
+    this.ensayos.push({ tipo: 'ensayo', descripcion: `Ensayo ${num}`, fecha: '', lugar: '' });
   }
 
   eliminarEnsayo(index: number) {
     this.ensayos.splice(index, 1);
-    // Re-numerar los que tengan descripción por defecto
-    this.ensayos.forEach((e, i) => {
-      if (/^Ensayo \d+$/.test(e.descripcion)) {
-        e.descripcion = `Ensayo ${i + 1}`;
-      }
-    });
+    this.renumerar();
+  }
+
+  /** Re-numera los ensayos con nombre por defecto («Ensayo 3»); los eventos de tipo «otros» no cuentan */
+  renumerar() {
+    let n = 0;
+    for (const e of this.ensayos) {
+      if (!pasaLista(e)) continue;
+      n++;
+      if (/^Ensayo \d+$/.test(e.descripcion)) e.descripcion = `Ensayo ${n}`;
+    }
   }
 
   // ---- Guardar ----
@@ -154,53 +167,47 @@ export class NuevoPasoPage implements OnDestroy {
     this.crear();
   }
 
-  private crear() {
-    const nuevoId = String(this.mock.pasos.length + 1 + Date.now()).slice(-6);
+  /** Mientras se guarda en Supabase se bloquean los botones; si falla, se avisa y se puede reintentar */
+  guardando = signal(false);
+  errorGuardar = signal('');
 
-    // Añadir paso al mock
-    this.mock.pasos.push({
-      id: nuevoId,
-      nombre: this.nombre.trim(),
-      descripcion: this.hermandad.trim() || undefined,
-      imagen_url: '',
-      owner_id: 'user-1',
-      num_trabajaderas: this.numTrabajaderas ?? 0,
-      capacidad_trabajadera: this.capacidadTrabadadera ?? 0,
-      color: this.color,
-      // Sin fecha, se pone el siguiente 1 de junio (ver el aviso bajo el campo)
-      fecha_procesion: this.fechaProcesion || fechaProcesionPorDefecto(),
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    });
+  private async crear() {
+    if (this.guardando()) return;
+    this.guardando.set(true);
+    this.errorGuardar.set('');
 
-    // Añadir trabajaderas vacías
-    if (this.numTrabajaderas) {
-      for (let i = 1; i <= this.numTrabajaderas; i++) {
-        this.mock.trabajaderas.push({
-          id: `t-${nuevoId}-${i}`,
-          paso_id: nuevoId,
-          numero: i,
-          diferencia_altura_cm: 0,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        });
+    try {
+      const n = this.numTrabajaderas ?? 0;
+      const paso = await this.pasosRepo.crearPaso(
+        {
+          nombre: this.nombre.trim(),
+          descripcion: this.hermandad.trim() || undefined,
+          num_trabajaderas: n,
+          capacidad_trabajadera: this.capacidadTrabadadera ?? 0,
+          color: this.color,
+          // Sin fecha, se pone el siguiente 1 de junio (ver el aviso bajo el campo)
+          fecha_procesion: this.fechaProcesion || fechaProcesionPorDefecto(),
+        },
+        // Trabajaderas vacías
+        Array.from({ length: n }, (_, i) => ({ numero: i + 1, diferencia_altura_cm: 0 })),
+      );
+
+      // Ensayos. Si fallan, se deshace el paso recién creado para no dejarlo a medias y poder reintentar
+      try {
+        await this.ensayosRepo.crearVarios(
+          paso.id,
+          this.ensayos.map(e => ({ fecha: e.fecha || '', tipo: e.tipo, descripcion: e.descripcion, lugar: e.lugar || undefined })),
+        );
+      } catch (e) {
+        await this.pasosRepo.eliminarPaso(paso.id).catch(() => undefined);
+        throw e;
       }
+
+      this.router.navigate(['/pasos', paso.id]);    } catch {
+      this.errorGuardar.set(MENSAJE_ERROR_GUARDAR);
+    } finally {
+      this.guardando.set(false);
     }
-
-    // Añadir ensayos
-    this.ensayos.forEach((e, i) => {
-      this.mock.ensayos.push({
-        id: `e-${nuevoId}-${i}`,
-        paso_id: nuevoId,
-        fecha: e.fecha || '',
-        descripcion: e.descripcion,
-        lugar: e.lugar || undefined,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      });
-    });
-
-    this.router.navigate(['/pasos', nuevoId]);
   }
 
   volver() {

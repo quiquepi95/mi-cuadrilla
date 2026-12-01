@@ -189,3 +189,11 @@
   .form-actions { flex-direction: column-reverse; }
   .form-actions .btn-primary, .form-actions .btn-outline { width: 100%; justify-content: center; }
 }
+
+.aviso-solo-dueno {
+  display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; padding: 10px 12px; border-radius: 8px;
+  font-size: 0.82rem; line-height: 1.45; color: var(--mc-text-secondary);
+  background: var(--mc-accent-subtle); border: 1px solid var(--mc-border);
+  ion-icon { font-size: 1.1rem; color: var(--mc-accent); flex-shrink: 0; margin-top: 1px; }
+}
+.field-input:disabled, .color-btn:disabled { opacity: 0.55; cursor: not-allowed; }

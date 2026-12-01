@@ -44,15 +44,29 @@
 
   <!-- Footer con perfil -->
   <div class="sidebar-footer">
-    <a class="nav-item" routerLink="/perfil" [title]="collapsed() ? 'Mi perfil' : ''">
-      <div class="avatar-small">MC</div>
-      @if (!collapsed()) {
-        <div class="user-info">
-          <span class="user-name">Mi Capataz</span>
-          <span class="user-role">Capataz</span>
+    @if (auth.usuario(); as u) {
+      <a class="nav-item" routerLink="/perfil" [title]="collapsed() ? u.nombre + ' · ' + u.email : ''">
+        <div class="avatar-small">
+          @if (u.avatar) {
+            <img [src]="u.avatar" alt="" referrerpolicy="no-referrer" />
+          } @else {
+            {{ u.iniciales }}
+          }
         </div>
+        @if (!collapsed()) {
+          <div class="user-info">
+            <span class="user-name">{{ u.nombre }}</span>
+            <span class="user-role">{{ u.email }}</span>
+          </div>
+        }
+      </a>
+    }
+    <button type="button" class="nav-item btn-cerrar-sesion" (click)="cerrarSesion()" [title]="collapsed() ? 'Cerrar sesión' : ''">
+      <ion-icon name="log-out-outline" class="nav-icon"></ion-icon>
+      @if (!collapsed()) {
+        <span class="nav-label">Cerrar sesión</span>
       }
-    </a>
+    </button>
     @if (!collapsed()) {
       <span class="app-version">v{{ version }}</span>
     }

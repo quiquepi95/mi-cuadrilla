@@ -77,8 +77,8 @@
         </div>
         <div class="paso-card-footer">
           <span class="role-badge">
-            <ion-icon name="shield-checkmark-outline"></ion-icon>
-            Capataz
+            <ion-icon [name]="esDueno(paso) ? 'shield-checkmark-outline' : 'people-circle-outline'"></ion-icon>
+            {{ esDueno(paso) ? 'Capataz' : 'Auxiliar' }}
           </span>
           <ion-icon name="chevron-forward-outline" class="arrow-icon"></ion-icon>
         </div>

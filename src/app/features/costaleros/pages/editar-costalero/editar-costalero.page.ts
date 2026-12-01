@@ -1,15 +1,18 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { ContadorCaracteresDirective } from '../../../../shared/directives/contador-caracteres.directive';
 
 import { RouterModule, Router, ActivatedRoute } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import { FormsModule } from '@angular/forms';
 import { VolverFijoComponent } from '../../../../shared/components/volver-fijo/volver-fijo.component';
 import { PersonasService, Persona } from '../../../../core/services/personas.service';
+import { CostalerosRepository } from '../../../../core/services/costaleros.repository';
+import { MENSAJE_ERROR_GUARDAR } from '../../../../core/services/pasos.repository';
 
 @Component({
   selector: 'app-editar-costalero',
   standalone: true,
-  imports: [RouterModule, IonicModule, FormsModule, VolverFijoComponent],
+  imports: [RouterModule, IonicModule, FormsModule, VolverFijoComponent, ContadorCaracteresDirective],
   templateUrl: './editar-costalero.page.html',
   styleUrls: ['./editar-costalero.page.scss'],
 })
@@ -17,6 +20,7 @@ export class EditarCostaleroPage implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private personas = inject(PersonasService);
+  private costalerosRepo = inject(CostalerosRepository);
 
 
   persona?: Persona;
@@ -65,18 +69,30 @@ export class EditarCostaleroPage implements OnInit {
   get apellidosInvalido(): boolean { return this.submitted && !this.apellidos.trim(); }
   get telefonoInvalido():  boolean { return !!this.telefonoConflicto; }
 
-  guardar() {
+  guardando = signal(false);
+  errorGuardar = signal('');
+
+  async guardar() {
     this.submitted = true;
-    if (!this.nombre.trim() || !this.apellidos.trim() || this.telefonoConflicto) return;
+    if (!this.nombre.trim() || !this.apellidos.trim() || this.telefonoConflicto || this.guardando()) return;
+    this.guardando.set(true);
+    this.errorGuardar.set('');
 
-    this.personas.actualizarPersona(this.persona!.id, {
-      nombre:    this.nombre.trim(),
-      apellidos: this.apellidos.trim(),
-      telefono:  this.telefono.trim(),
-      alias:     this.alias.trim() || undefined,
-      pasos_externos: Math.max(0, Math.min(20, Math.round(Number(this.pasosExternos) || 0))),
-    });
+    try {
+      await this.costalerosRepo.actualizarPersona(this.persona!.id, {
+        nombre:    this.nombre.trim(),
+        apellidos: this.apellidos.trim(),
+        telefono:  this.telefono.trim(),
+        alias:     this.alias.trim() || undefined,
+        pasos_externos: Math.max(0, Math.min(20, Math.round(Number(this.pasosExternos) || 0))),
+      });
+    } catch {
+      this.errorGuardar.set(MENSAJE_ERROR_GUARDAR);
+      this.guardando.set(false);
+      return;
+    }
 
+    this.guardando.set(false);
     this.router.navigateByUrl(this.origen);
   }
 }

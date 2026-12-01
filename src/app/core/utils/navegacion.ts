@@ -12,6 +12,7 @@ export function origenInterno(valor: string | null): string {
  * "volver" de cada pantalla). Devuelve null en "Mis Pasos", la pantalla principal, donde atrás pregunta
  * si se quiere salir de la app.
  *
+ *   /perfil                    -> /pasos
  *   /costaleros/:id/editar     -> el origen (p. ej. el listado /costaleros)
  *   /costaleros                -> /pasos
  *   /pasos/:id/editar          -> /pasos/:id
@@ -33,6 +34,7 @@ export function rutaPadre(
   const t = ruta.split('/').filter(Boolean);
 
   if (t.length === 0 || (t[0] === 'pasos' && t.length === 1)) return null;
+  if (t[0] === 'perfil') return '/pasos';
 
   if (t[0] === 'pasos') {
     if (t[1] === 'nuevo') return '/pasos';

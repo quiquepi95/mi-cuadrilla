@@ -11,6 +11,7 @@
         <div>
           <h1 class="paso-title">{{ paso.nombre }}</h1>
           <p class="paso-desc text-muted">{{ paso.descripcion }}</p>
+          @if (!esDueno) { <span class="badge-auxiliar">Auxiliar · paso compartido</span> }
         </div>
       </div>
       <div class="paso-hero-actions">
@@ -19,11 +20,13 @@
             <ion-icon name="settings-outline"></ion-icon>
             Editar
           </a>
-          <button type="button" class="btn-outline" (click)="confirmandoHistorico = !confirmandoHistorico">
-            <ion-icon name="time-outline"></ion-icon>
-            Pasar a histórico
-          </button>
-        } @else {
+          @if (esDueno) {
+            <button type="button" class="btn-outline" (click)="confirmandoHistorico = !confirmandoHistorico">
+              <ion-icon name="time-outline"></ion-icon>
+              Pasar a histórico
+            </button>
+          }
+        } @else if (esDueno) {
           <a class="btn-outline" [routerLink]="['/pasos', paso.id, 'copiar']">
             <ion-icon name="copy-outline"></ion-icon>
             Copiar paso
@@ -37,6 +40,9 @@
         }
       </div>
     </div>
+    @if (errorGuardar()) {
+      <p class="error-guardar" role="alert">{{ errorGuardar() }}</p>
+    }
     @if (confirmandoHistorico && !esHistorico) {
       <div class="confirmar-historico">
         <p>
@@ -80,7 +86,7 @@
       <div class="stat-card">
         <ion-icon name="calendar-outline" class="stat-icon" [style.color]="paso.color || 'var(--mc-accent)'"></ion-icon>
         <div class="stat-info">
-          <span class="stat-value">{{ ensayos.length }}</span>
+          <span class="stat-value">{{ numEnsayos }}</span>
           <span class="stat-label">Ensayos</span>
         </div>
       </div>
@@ -89,7 +95,7 @@
           <ion-icon name="time-outline" class="stat-icon" [style.color]="paso.color || 'var(--mc-accent)'"></ion-icon>
           <div class="stat-info">
             <span class="stat-value">{{ proximo.fecha | date:'d MMM' }}</span>
-            <span class="stat-label">Próximo ensayo</span>
+            <span class="stat-label">Próximo evento</span>
           </div>
         </div>
       }
@@ -115,7 +121,7 @@
         <ion-icon name="grid-outline"></ion-icon> Trabajaderas
       </button>
       <button class="tab-btn" [class.active]="activeTab === 'ensayos'" (click)="seleccionarTab('ensayos', $event)">
-        <ion-icon name="calendar-outline"></ion-icon> Ensayos
+        <ion-icon name="calendar-outline"></ion-icon> Eventos
       </button>
       <button class="tab-btn" [class.active]="activeTab === 'relevos'" (click)="seleccionarTab('relevos', $event)">
         <ion-icon name="albums-outline"></ion-icon> Relevos
@@ -151,7 +157,27 @@
                   <div>
                     <h3 class="trabajadera-title">Trabajadera {{ t.numero }}</h3>
                     <span class="trabajadera-meta text-muted">
-                      Diferencia: <strong>{{ t.diferencia_altura_cm === 0 ? 'Referencia (0 cm)' : '+' + t.diferencia_altura_cm + ' cm' }}</strong>
+                      @if (editandoDif() === t.id) {
+                        Diferencia (cm):
+                        <input class="dif-input" type="number" min="0" max="999" step="0.5" inputmode="decimal"
+                               [value]="difTexto" (input)="difTexto = $any($event.target).value"
+                               (keydown.enter)="guardarDiferencia(t)" (keydown.escape)="cancelarDiferencia()"
+                               aria-label="Diferencia de altura en centímetros" />
+                        <button type="button" class="dif-btn dif-ok" [disabled]="guardandoDif()" (click)="guardarDiferencia(t)" title="Guardar">
+                          <ion-icon name="checkmark-outline"></ion-icon>
+                        </button>
+                        <button type="button" class="dif-btn" (click)="cancelarDiferencia()" title="Cancelar">
+                          <ion-icon name="close-outline"></ion-icon>
+                        </button>
+                        @if (errorDif()) { <span class="dif-error">{{ errorDif() }}</span> }
+                      } @else {
+                        Diferencia: <strong>{{ t.diferencia_altura_cm === 0 ? 'Referencia (0 cm)' : '+' + t.diferencia_altura_cm + ' cm' }}</strong>
+                        @if (!esHistorico) {
+                          <button type="button" class="dif-btn" (click)="editarDiferencia(t)" title="Cambiar la diferencia de altura">
+                            <ion-icon name="pencil-outline"></ion-icon>
+                          </button>
+                        }
+                      }
                     </span>
                   </div>
                 </div>
@@ -175,7 +201,7 @@
                         {{ c.nombre[0] }}{{ c.apellidos[0] }}
                       </div>
                       <div class="costalero-info">
-                        <span class="costalero-nombre">{{ c.nombre }} {{ c.apellidos }}</span>
+                        <span class="costalero-nombre">{{ c.nombre }} {{ c.apellidos }}@if (c.alias) { <span class="alias-nombre"> ({{ c.alias }})</span> }</span>
                         <span class="costalero-meta text-muted">
                           Calzo: {{ formatCalzo(c.calzo_cm) }}
                           @if (!c.activo && c.notas) {
@@ -215,21 +241,21 @@
         </div>
       </div>
     }
-    <!-- TAB: Ensayos -->
+    <!-- TAB: Eventos (ensayos y otras fechas) -->
     @if (activeTab === 'ensayos') {
       <div class="tab-content">
         @if (!esHistorico) {
           <div class="tab-actions">
             <a class="btn-primary" [routerLink]="['/pasos', paso.id, 'ensayos', 'nuevo']">
-              <ion-icon name="calendar-outline"></ion-icon> Nuevo ensayo
+              <ion-icon name="calendar-outline"></ion-icon> Nuevo evento
             </a>
           </div>
         }
         @if (ensayos.length === 0) {
           <div class="empty-state">
             <ion-icon name="calendar-outline" class="empty-icon"></ion-icon>
-            <h3>{{ esHistorico ? 'Sin ensayos' : 'Sin ensayos todavía' }}</h3>
-            <p class="text-muted">{{ esHistorico ? 'Este paso no tiene ensayos.' : 'Añade las fechas de los ensayos de este paso.' }}</p>
+            <h3>{{ esHistorico ? 'Sin eventos' : 'Sin eventos todavía' }}</h3>
+            <p class="text-muted">{{ esHistorico ? 'Este paso no tiene eventos.' : 'Añade las fechas de los ensayos y de otros eventos de este paso.' }}</p>
           </div>
         }
         <div class="ensayos-list">
@@ -250,6 +276,9 @@
               <div class="ensayo-info">
                 <h4 class="ensayo-titulo">
                   {{ e.descripcion }}
+                  @if (e.tipo === 'otros') {
+                    <span class="badge-otros">Otros</span>
+                  }
                   @if (e.cancelado) {
                     <span class="badge-cancelado">Cancelado</span>
                   }
@@ -263,9 +292,18 @@
                     {{ e.motivo_cancelacion }}
                   </p>
                 }
+                @if (e.notas) {
+                  <button type="button" class="btn-notas" (click)="alternarNotas(e.id)">
+                    <ion-icon [name]="notasAbiertas.has(e.id) ? 'chevron-up-outline' : 'document-text-outline'"></ion-icon>
+                    {{ notasAbiertas.has(e.id) ? 'Ocultar notas' : 'Ver notas' }}
+                  </button>
+                  @if (notasAbiertas.has(e.id)) {
+                    <p class="ensayo-notas">{{ e.notas }}</p>
+                  }
+                }
               </div>
               <div class="ensayo-actions">
-                @if (!e.cancelado) {
+                @if (!e.cancelado && e.tipo !== 'otros') {
                   <a
                     class="btn-outline-sm"
                     [routerLink]="['/ensayos', e.id, 'lista']"
@@ -278,7 +316,7 @@
                   <a
                     class="btn-icon"
                     [routerLink]="['/pasos', paso.id, 'ensayos', e.id, 'editar']"
-                    title="Editar ensayo"
+                    title="Editar evento"
                     >
                     <ion-icon name="pencil-outline"></ion-icon>
                   </a>
@@ -293,21 +331,10 @@
     @if (activeTab === 'relevos') {
       <app-tablero-relevos [pasoId]="paso.id" [color]="paso.color || 'var(--mc-accent)'" [soloLectura]="esHistorico"></app-tablero-relevos>
     }
-    <!-- TAB: Auxiliares -->
+    <!-- TAB: Equipo (enlace de invitación y auxiliares) -->
     @if (activeTab === 'auxiliares') {
       <div class="tab-content">
-        @if (!esHistorico) {
-          <div class="tab-actions">
-            <button class="btn-primary">
-              <ion-icon name="person-add-outline"></ion-icon> Invitar auxiliar
-            </button>
-          </div>
-        }
-        <div class="empty-state">
-          <ion-icon name="people-circle-outline" class="empty-icon"></ion-icon>
-          <h3>Sin auxiliares aún</h3>
-          <p class="text-muted">Comparte este paso con tus auxiliares para que te ayuden a gestionarlo.</p>
-        </div>
+        <app-equipo-paso [pasoId]="paso.id" [pasoNombre]="paso.nombre" [esDueno]="esDueno" [soloLectura]="esHistorico"></app-equipo-paso>
       </div>
     }
   </div>

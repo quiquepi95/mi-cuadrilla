@@ -153,7 +153,7 @@
           Notas
           <span class="optional">(opcional — por ejemplo, el motivo de la baja)</span>
         </label>
-        <input
+        <input appContador maxlength="2000"
           class="field-input"
           type="text"
           [(ngModel)]="notas"
@@ -163,9 +163,12 @@
           />
       </div>
       <!-- Acciones -->
+      @if (errorGuardar()) {
+        <p class="error-guardar" role="alert">{{ errorGuardar() }}</p>
+      }
       <div class="form-actions">
         <a [routerLink]="['/pasos', paso.id]" class="btn-outline">Cancelar</a>
-        <button type="submit" class="btn-primary">
+        <button type="submit" class="btn-primary" [disabled]="guardando()">
           <ion-icon name="save-outline"></ion-icon>
           Guardar cambios
         </button>

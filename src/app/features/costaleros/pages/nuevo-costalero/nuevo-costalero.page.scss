@@ -254,3 +254,14 @@
   .alerta-duplicado { flex-direction: column; }
   .alerta-acciones { flex-direction: row; }
 }
+
+// ---- La persona ya está en este paso ----
+.aviso-ya-en-paso {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 10px 12px; border-radius: 8px;
+  font-size: 0.84rem; line-height: 1.45; color: var(--mc-text);
+  background: var(--mc-warning-subtle); border: 1px solid var(--mc-warning);
+  ion-icon { font-size: 1.2rem; color: var(--mc-warning); flex-shrink: 0; margin-top: 1px; }
+  a { color: var(--mc-accent); font-weight: 600; margin-left: 4px; white-space: nowrap; }
+}
+.sugerencia-ya { color: var(--mc-warning); font-style: normal; font-size: 0.75rem; }

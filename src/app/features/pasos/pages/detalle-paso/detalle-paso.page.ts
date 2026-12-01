@@ -1,28 +1,34 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import { MockDataService } from '../../../../core/services/mock-data.service';
+import { PasosRepository, MENSAJE_ERROR_GUARDAR } from '../../../../core/services/pasos.repository';
 import { hoyLocal } from '../../../../core/utils/fechas';
+import { pasaLista } from '../../../../core/utils/eventos';
 import { Paso, Trabajadera, Costalero, Ensayo } from '../../../../core/models';
 import { VolverFijoComponent } from '../../../../shared/components/volver-fijo/volver-fijo.component';
 import { TableroRelevosComponent } from '../../../relevos/components/tablero-relevos/tablero-relevos.component';
+import { EquipoPasoComponent } from '../../../../shared/components/equipo-paso/equipo-paso.component';
 
 @Component({
   selector: 'app-detalle-paso',
   standalone: true,
-  imports: [CommonModule, RouterModule, IonicModule, TableroRelevosComponent, VolverFijoComponent],
+  imports: [CommonModule, RouterModule, IonicModule, TableroRelevosComponent, VolverFijoComponent, EquipoPasoComponent],
   templateUrl: './detalle-paso.page.html',
   styleUrls: ['./detalle-paso.page.scss'],
 })
 export class DetallePasoPage implements OnInit, AfterViewInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private mock = inject(MockDataService);
+  private pasosRepo = inject(PasosRepository);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private observadorTabs?: ResizeObserver;
 
   paso?: Paso;
+  /** Soy el capataz dueño del paso (si no, soy auxiliar: no puedo cambiar sus datos, pasarlo a histórico ni invitar) */
+  esDueno = true;
   trabajaderas: Trabajadera[] = [];
   costaleros: Costalero[] = [];       // solo activos, ordenados
   ensayos: Ensayo[] = [];
@@ -49,6 +55,7 @@ export class DetallePasoPage implements OnInit, AfterViewInit, OnDestroy {
     }
     this.paso        = this.mock.getPaso(id);
     this.esHistorico = !!this.paso && this.mock.esHistorico(this.paso);
+    this.esDueno = !this.paso || this.mock.esDueno(this.paso);
     this.puedeReabrir = !!this.paso && this.mock.puedeReabrir(this.paso);
     this.trabajaderas = this.mock.getTrabajaderasByPaso(id);
     this.costaleros  = this.mock.getCostalerosByPaso(id, false)
@@ -102,15 +109,30 @@ export class DetallePasoPage implements OnInit, AfterViewInit, OnDestroy {
     barra?.scrollBy({ left: direccion * barra.clientWidth * 0.6, behavior: 'smooth' });
   }
 
-  pasarAHistorico() {
+  /** Aviso si no se pudo guardar el cambio en Supabase */
+  errorGuardar = signal('');
+
+  async pasarAHistorico() {
     if (!this.paso) return;
-    this.mock.archivarPaso(this.paso.id);
+    this.errorGuardar.set('');
+    try {
+      await this.pasosRepo.archivarPaso(this.paso.id);
+    } catch {
+      this.errorGuardar.set(MENSAJE_ERROR_GUARDAR);
+      return;
+    }
     this.router.navigate(['/historico']);
   }
 
-  reabrir() {
+  async reabrir() {
     if (!this.paso) return;
-    this.mock.reabrirPaso(this.paso.id);
+    this.errorGuardar.set('');
+    try {
+      await this.pasosRepo.reabrirPaso(this.paso.id);
+    } catch {
+      this.errorGuardar.set(MENSAJE_ERROR_GUARDAR);
+      return;
+    }
     this.router.navigate(['/pasos']);
   }
 
@@ -139,7 +161,53 @@ export class DetallePasoPage implements OnInit, AfterViewInit, OnDestroy {
     return this.costaleros.filter(c => c.activo).length;
   }
 
-  /** Siguiente ensayo por fecha: hoy o posterior, con fecha puesta y no cancelado */
+  // ---- Cambiar la diferencia de altura de una trabajadera sin ir a «Editar paso» ----
+  editandoDif = signal<string | null>(null);   // id de la trabajadera que se está editando
+  difTexto = '';
+  guardandoDif = signal(false);
+  errorDif = signal('');
+
+  editarDiferencia(t: Trabajadera) {
+    this.errorDif.set('');
+    this.difTexto = String(t.diferencia_altura_cm);
+    this.editandoDif.set(t.id);
+    setTimeout(() => (document.querySelector('.dif-input') as HTMLInputElement | null)?.select());
+  }
+
+  cancelarDiferencia() {
+    this.editandoDif.set(null);
+  }
+
+  async guardarDiferencia(t: Trabajadera) {
+    if (this.guardandoDif()) return;
+    const valor = Math.round(Number(this.difTexto.replace(',', '.')) * 10) / 10;
+    if (this.difTexto.trim() === '' || !Number.isFinite(valor) || valor < 0 || valor > 999) {
+      this.errorDif.set('Pon un número entre 0 y 999.');
+      return;
+    }
+    this.guardandoDif.set(true);
+    this.errorDif.set('');
+    try {
+      await this.pasosRepo.guardarDiferencia(t.id, valor);
+      this.editandoDif.set(null);
+    } catch {
+      this.errorDif.set(MENSAJE_ERROR_GUARDAR);
+    } finally {
+      this.guardandoDif.set(false);
+    }
+  }
+
+  /** Eventos con las notas desplegadas */
+  notasAbiertas = new Set<string>();
+
+  alternarNotas(id: string) {
+    if (!this.notasAbiertas.delete(id)) this.notasAbiertas.add(id);
+  }
+
+  /** Ensayos de verdad (se pasa lista); los eventos de tipo «otros» no cuentan */
+  get numEnsayos(): number { return this.ensayos.filter(pasaLista).length; }
+
+  /** Siguiente evento por fecha (de cualquier tipo): hoy o posterior, con fecha puesta y no cancelado */
   getProximoEnsayo(): Ensayo | undefined {
     const hoy = hoyLocal(); // fecha LOCAL, no UTC
 

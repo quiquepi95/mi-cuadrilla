@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular/lazy';
 import { MockDataService } from '../../../../core/services/mock-data.service';
 import { RelevosService, ResumenAsistencia, MIN_RELEVOS, MAX_RELEVOS } from '../../../../core/services/relevos.service';
+import { RelevosRepository } from '../../../../core/services/relevos.repository';
 import { Costalero, AsignacionRelevo, Paso, Relevo, Trabajadera } from '../../../../core/models';
 import { SelectorCostaleroComponent } from '../selector-costalero/selector-costalero.component';
 import { MarcasCostaleroComponent, LeyendaRelevosComponent } from '../marcas-costalero/marcas-costalero.component';
@@ -47,6 +48,8 @@ interface TarjetaTablero {
 export class TableroRelevosComponent implements OnInit {
   private mock = inject(MockDataService);
   private relevosService = inject(RelevosService);
+  /** Guarda los cambios en Supabase; aquí solo se usa para avisar si no ha podido */
+  relevosRepo = inject(RelevosRepository);
 
   @Input({ required: true }) pasoId!: string;
   @Input() color = 'var(--mc-accent)';
@@ -329,7 +332,7 @@ export class TableroRelevosComponent implements OnInit {
   /** Texto emergente de un puesto */
   tituloPuesto(p: PuestoTablero): string {
     if (!p.costalero) return 'Puesto vacío';
-    const base = `${p.costalero.nombre} ${p.costalero.apellidos}`;
+    const base = `${p.costalero.nombre} ${p.costalero.apellidos}` + (p.costalero.alias ? ` (${p.costalero.alias})` : '');
     const origen = p.deOtra ? ` · es de la T${p.numeroOrigen}` : '';
     const asistencia = this.asistenciaTitulo(p.costalero);
     const marcas = this.relevosService.describirMarcas(p.costalero);

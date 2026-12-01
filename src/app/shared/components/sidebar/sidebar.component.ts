@@ -2,9 +2,11 @@ import { Component, OnInit, signal, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter } from 'rxjs';
-import { IonicModule } from '@ionic/angular/lazy';
+import { AlertController, IonicModule } from '@ionic/angular/lazy';
 
 import { ThemeService } from '../../../core/services/theme.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { PasosRepository } from '../../../core/services/pasos.repository';
 import { APP_VERSION } from '../../../core/constants/version';
 
 interface NavItem {
@@ -23,6 +25,9 @@ interface NavItem {
 export class SidebarComponent implements OnInit {
   themeService = inject(ThemeService);
   router = inject(Router);
+  auth = inject(AuthService);
+  private pasosRepo = inject(PasosRepository);
+  private alertCtrl = inject(AlertController);
 
   collapsed = signal(false);
 
@@ -33,7 +38,7 @@ export class SidebarComponent implements OnInit {
   navItems: NavItem[] = [
     { label: 'Mis Pasos',    icon: 'flame-outline',       route: '/pasos'       },
     { label: 'Costaleros',   icon: 'people-outline',      route: '/costaleros'  },
-    { label: 'Ensayos',      icon: 'calendar-outline',    route: '/ensayos'     },
+    { label: 'Eventos',       icon: 'calendar-outline',    route: '/ensayos'     },
     { label: 'Históricos',   icon: 'time-outline',        route: '/historico'   },
     { label: 'Auxiliares',   icon: 'person-add-outline',  route: '/auxiliares'  },
   ];
@@ -49,6 +54,28 @@ export class SidebarComponent implements OnInit {
 
   toggle() {
     this.collapsed.update(v => !v);
+  }
+
+  /** Pide confirmación y cierra la sesión de Supabase; después vuelve a la pantalla de login */
+  async cerrarSesion() {
+    const alerta = await this.alertCtrl.create({
+      header: 'Cerrar sesión',
+      message: '¿Quieres cerrar la sesión?',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Cerrar sesión',
+          role: 'confirm',
+          handler: async () => {
+            // Antes de cerrar la sesión, se guardan los últimos cambios de los relevos que estuvieran a medias
+            await this.pasosRepo.guardarPendiente().catch(() => undefined);
+            await this.auth.signOut();
+            await this.router.navigateByUrl('/login');
+          },
+        },
+      ],
+    });
+    await alerta.present();
   }
 
   isActive(route: string): boolean {

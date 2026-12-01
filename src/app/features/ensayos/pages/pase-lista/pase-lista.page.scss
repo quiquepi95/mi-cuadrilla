@@ -160,3 +160,18 @@
 .nota-lectura {
   flex-basis: 100%; margin: 4px 0 0; font-size: 0.8rem; color: var(--mc-text-muted);
 }
+
+// ---- Sin costaleros ----
+.empty-state {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 48px 16px; text-align: center;
+  .empty-icon { font-size: 3rem; color: var(--mc-text-muted); }
+  h3 { margin: 0; font-size: 1.05rem; color: var(--mc-text); }
+  p { margin: 0; font-size: 0.88rem; }
+}
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 10px 18px;
+  border: none; border-radius: 8px; cursor: pointer; text-decoration: none; font-family: inherit;
+  font-size: 0.88rem; font-weight: 600; background: var(--mc-accent); color: var(--mc-bg);
+  &:hover { background: var(--mc-accent-light); }
+}

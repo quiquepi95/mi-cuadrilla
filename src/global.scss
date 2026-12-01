@@ -247,3 +247,32 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
   opacity: 0.9;
 }
+
+/* ============================================================
+   Contador de caracteres (ContadorCaracteresDirective): pequeño y apagado,
+   solo aparece cuando el texto está cerca del límite
+   ============================================================ */
+.contador-caracteres {
+  text-align: right;
+  margin-top: 3px;
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--mc-text-muted);
+}
+.contador-caracteres.contador-lleno { color: var(--mc-warning); font-weight: 600; }
+
+/* Aviso cuando no se pudo guardar en Supabase (encima de los botones de guardar) */
+.error-guardar {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--mc-danger, #e05a47);
+  background: var(--mc-danger-subtle, rgba(224, 90, 71, 0.12));
+}
+
+/* Apodo de una persona, entre paréntesis y apagado, detrás de su nombre */
+.alias-nombre {
+  color: var(--mc-text-muted, #7a6a55);
+  font-weight: 400;
+}

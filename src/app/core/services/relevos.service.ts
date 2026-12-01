@@ -1,9 +1,10 @@
 import { Injectable, inject } from '@angular/core';
+import { Subject } from 'rxjs';
 import { MockDataService } from './mock-data.service';
+import { pasaLista } from '../utils/eventos';
 import { PersonasService } from './personas.service';
 import { Relevo, AsignacionRelevo, Costalero } from '../models';
 import { hoyLocal } from '../utils/fechas';
-import { sembrarRelevosDePrueba } from './datos-prueba-relevos';
 
 export const MIN_RELEVOS = 2;   // Salida y Entrada como mínimo
 export const MAX_RELEVOS = 20;
@@ -48,15 +49,34 @@ export class RelevosService {
 
   relevos: Relevo[] = [];
   asignaciones: AsignacionRelevo[] = [];
-  private contador = 0;
+  /** Avisa cada vez que cambian los relevos o los puestos; `RelevosRepository` los guarda en Supabase poco después */
+  readonly cambios$ = new Subject<void>();
 
-  constructor() {
-    // Datos de prueba (se quitarán al conectar Supabase)
-    sembrarRelevosDePrueba(this, this.mock);
+  /** Vacía los relevos en memoria (al cerrar sesión). Ya no se siembran datos de prueba: cada cuenta empieza vacía. */
+  vaciarTodo() {
+    this.relevos = [];
+    this.asignaciones = [];
   }
 
-  private nuevoId(prefijo: string): string {
-    return `${prefijo}-${++this.contador}-${Date.now()}`;
+  /** uuid desde el principio: es el id con el que se guarda en Supabase */
+  private nuevoId(_prefijo: string): string {
+    return crypto.randomUUID();
+  }
+
+  private cambiado() {
+    this.cambios$.next();
+  }
+
+  /** Sustituye todo lo que hay en memoria por lo leído de Supabase (al entrar) */
+  cargarDatos(relevos: Relevo[], asignaciones: AsignacionRelevo[]) {
+    this.relevos = relevos;
+    this.asignaciones = asignaciones;
+  }
+
+  /** Quita los puestos de costaleros que ya no existen (por ejemplo, tras fusionar dos fichas) */
+  purgarHuerfanas() {
+    const existen = new Set(this.mock.costaleros.map(c => c.id));
+    this.asignaciones = this.asignaciones.filter(a => existen.has(a.costalero_id));
   }
 
   // ----------------------------------------------------------
@@ -96,6 +116,7 @@ export class RelevosService {
 
   /** Deja el paso con exactamente `n` relevos. La Salida y la Entrada se conservan. */
   configurar(pasoId: string, n: number) {
+    this.cambiado();
     n = Math.max(MIN_RELEVOS, Math.min(MAX_RELEVOS, Math.round(n) || MIN_RELEVOS));
     const ahora = new Date().toISOString();
     let lista = this.getRelevos(pasoId);
@@ -135,6 +156,7 @@ export class RelevosService {
   }
 
   actualizarCalles(relevoId: string, calleInicio: string, calleFin: string) {
+    this.cambiado();
     const r = this.getRelevo(relevoId);
     if (!r) return;
     r.calle_inicio = calleInicio.trim();
@@ -144,6 +166,7 @@ export class RelevosService {
 
   /** Guarda la lista de marchas de un relevo (en orden). Se ignoran las vacías. */
   actualizarMarchas(relevoId: string, marchas: string[]) {
+    this.cambiado();
     const r = this.getRelevo(relevoId);
     if (!r) return;
     r.marchas = marchas.map(m => m.trim()).filter(m => m.length > 0);
@@ -184,6 +207,7 @@ export class RelevosService {
   }
 
   actualizarNota(relevoId: string, trabajaderaId: string, columna: number, nota: string) {
+    this.cambiado();
     const a = this.getAsignacion(relevoId, trabajaderaId, columna);
     if (a) a.nota = nota.trim();
   }
@@ -200,6 +224,7 @@ export class RelevosService {
    * (en ese caso hay que usar `intercambiar`).
    */
   asignar(relevoId: string, trabajaderaId: string, columna: number, costaleroId: string, nota = ''): boolean {
+    this.cambiado();
     const previa = this.getAsignacionDeCostalero(relevoId, costaleroId);
     if (previa && !(previa.trabajadera_id === trabajaderaId && previa.columna === columna)) return false;
 
@@ -220,6 +245,7 @@ export class RelevosService {
    * Si el puesto destino está ocupado, el otro costalero se va al puesto que deja libre.
    */
   intercambiar(relevoId: string, trabajaderaId: string, columna: number, costaleroId: string, nota = '') {
+    this.cambiado();
     const origen = this.getAsignacionDeCostalero(relevoId, costaleroId);
     if (!origen) {
       this.asignar(relevoId, trabajaderaId, columna, costaleroId, nota);
@@ -241,16 +267,19 @@ export class RelevosService {
   }
 
   quitar(relevoId: string, trabajaderaId: string, columna: number) {
+    this.cambiado();
     this.asignaciones = this.asignaciones.filter(a =>
       !(a.relevo_id === relevoId && a.trabajadera_id === trabajaderaId && a.columna === columna));
   }
 
   vaciar(relevoId: string) {
+    this.cambiado();
     this.asignaciones = this.asignaciones.filter(a => a.relevo_id !== relevoId);
   }
 
   /** Sustituye el contenido de un relevo por una copia de otro */
   copiarDe(relevoId: string, origenId: string) {
+    this.cambiado();
     this.vaciar(relevoId);
     for (const a of this.getAsignaciones(origenId)) {
       this.asignaciones.push({ ...a, id: this.nuevoId('asg'), relevo_id: relevoId });
@@ -267,6 +296,7 @@ export class RelevosService {
    * el puesto se queda vacío y se avisa. Las reglas están explicadas en `planificar`.
    */
   sugerir(relevoId: string): ResultadoSugerencia {
+    this.cambiado();
     const relevo = this.getRelevo(relevoId);
     if (!relevo) return { colocados: 0, sinCubrir: 0, sinDescanso: [] };
     return this.rellenar(relevo.paso_id, relevo.id);
@@ -274,6 +304,7 @@ export class RelevosService {
 
   /** Sugiere, de una vez, todos los relevos del paso que tengan puestos vacíos */
   sugerirTodos(pasoId: string): ResultadoSugerencia {
+    this.cambiado();
     // Lo que ya había colocado antes (por el capataz) no se toca
     const idsPrevios = new Set(this.asignaciones.map(a => a.id));
     const total = this.rellenar(pasoId);
@@ -646,12 +677,12 @@ export class RelevosService {
     return avisos.join(' ');
   }
 
-  /** Ensayos del paso ya celebrados (fecha hasta hoy) y no cancelados */
+  /** Ensayos del paso ya celebrados (fecha hasta hoy) y no cancelados. Los eventos de tipo «otros» no cuentan. */
   private ensayosPasadosIds(pasoId: string): Set<string> {
     const hoy = hoyLocal();
     return new Set(
       this.mock.getEnsayosByPaso(pasoId)
-        .filter(e => !e.cancelado && !!e.fecha && e.fecha <= hoy)
+        .filter(e => pasaLista(e) && !e.cancelado && !!e.fecha && e.fecha <= hoy)
         .map(e => e.id)
     );
   }

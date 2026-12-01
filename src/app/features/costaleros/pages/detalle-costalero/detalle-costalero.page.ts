@@ -1,4 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { ContadorCaracteresDirective } from '../../../../shared/directives/contador-caracteres.directive';
 
 import { RouterModule, Router, ActivatedRoute } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
@@ -6,6 +7,8 @@ import { FormsModule } from '@angular/forms';
 import { MockDataService } from '../../../../core/services/mock-data.service';
 import { VolverFijoComponent } from '../../../../shared/components/volver-fijo/volver-fijo.component';
 import { PersonasService, Persona } from '../../../../core/services/personas.service';
+import { CostalerosRepository } from '../../../../core/services/costaleros.repository';
+import { MENSAJE_ERROR_GUARDAR } from '../../../../core/services/pasos.repository';
 import { Costalero, Paso, Trabajadera } from '../../../../core/models';
 
 /**
@@ -16,7 +19,7 @@ import { Costalero, Paso, Trabajadera } from '../../../../core/models';
 @Component({
   selector: 'app-detalle-costalero',
   standalone: true,
-  imports: [RouterModule, IonicModule, FormsModule, VolverFijoComponent],
+  imports: [RouterModule, IonicModule, FormsModule, VolverFijoComponent, ContadorCaracteresDirective],
   templateUrl: './detalle-costalero.page.html',
   styleUrls: ['./detalle-costalero.page.scss'],
 })
@@ -25,6 +28,7 @@ export class DetalleCostaleroPage implements OnInit {
   private router = inject(Router);
   private mock = inject(MockDataService);
   private personas = inject(PersonasService);
+  private costalerosRepo = inject(CostalerosRepository);
 
 
   paso?: Paso;
@@ -89,17 +93,30 @@ export class DetalleCostaleroPage implements OnInit {
     return this.persona ? `${this.persona.nombre} ${this.persona.apellidos}` : '';
   }
 
-  guardar() {
+  guardando = signal(false);
+  errorGuardar = signal('');
+
+  async guardar() {
     this.submitted = true;
-    if (!this.registro || !this.trabajaderaId) return;
+    if (!this.registro || !this.trabajaderaId || this.guardando()) return;
+    this.guardando.set(true);
+    this.errorGuardar.set('');
 
-    this.registro.trabajadera_id = this.trabajaderaId;
-    this.registro.calzo_cm       = this.calzo_cm ?? 0;
-    this.registro.es_aspirante   = this.es_aspirante;
-    this.registro.activo         = !this.dadoDeBaja;
-    this.registro.notas          = this.notas.trim();
-    this.registro.updated_at     = new Date().toISOString();
+    try {
+      await this.costalerosRepo.guardarRegistro(this.registro.id, {
+        trabajadera_id: this.trabajaderaId,
+        calzo_cm:       this.calzo_cm ?? 0,
+        es_aspirante:   this.es_aspirante,
+        activo:         !this.dadoDeBaja,
+        notas:          this.notas.trim(),
+      });
+    } catch {
+      this.errorGuardar.set(MENSAJE_ERROR_GUARDAR);
+      this.guardando.set(false);
+      return;
+    }
 
+    this.guardando.set(false);
     this.router.navigate(['/pasos', this.paso!.id]);
   }
 }

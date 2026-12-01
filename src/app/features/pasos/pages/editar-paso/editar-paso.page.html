@@ -21,16 +21,22 @@
         <ion-icon name="flame-outline"></ion-icon>
         Datos del paso
       </div>
+      @if (!esDueno) {
+        <p class="aviso-solo-dueno">
+          <ion-icon name="lock-closed-outline"></ion-icon>
+          Eres auxiliar de este paso: el nombre, la hermandad, la fecha y el color los cambia el capataz. Tú puedes cambiar las trabajaderas.
+        </p>
+      }
       <div class="field" [class.field-error]="nombreInvalido">
         <label class="field-label">Nombre del paso <span class="required">*</span></label>
-        <input class="field-input" type="text" [(ngModel)]="nombre" name="nombre" autocomplete="off" />
+        <input appContador maxlength="150" class="field-input" type="text" [(ngModel)]="nombre" name="nombre" autocomplete="off" [disabled]="!esDueno" />
         @if (nombreInvalido) {
           <span class="error-msg">El nombre del paso es obligatorio</span>
         }
       </div>
       <div class="field">
         <label class="field-label">Hermandad <span class="optional">(opcional)</span></label>
-        <input class="field-input" type="text" [(ngModel)]="hermandad" name="hermandad" autocomplete="off" />
+        <input appContador maxlength="250" class="field-input" type="text" [(ngModel)]="hermandad" name="hermandad" autocomplete="off" [disabled]="!esDueno" />
       </div>
       <div class="field-row">
         <div class="field">
@@ -39,7 +45,7 @@
         </div>
         <div class="field">
           <label class="field-label">Fecha de la procesión <span class="optional">(opcional)</span></label>
-          <input class="field-input" type="date" [(ngModel)]="fechaProcesion" name="fechaProcesion" />
+          <input class="field-input" type="date" [(ngModel)]="fechaProcesion" name="fechaProcesion" [disabled]="!esDueno" />
           <app-aviso-fecha-procesion [fecha]="fechaProcesion"></app-aviso-fecha-procesion>
         </div>
       </div>
@@ -53,6 +59,7 @@
               class="color-btn"
               [class.active]="color === c.hex && !colorPersonalizado"
               [style.background]="c.hex"
+              [disabled]="!esDueno"
               (click)="seleccionarColor(c.hex)"
               [title]="c.label"
               >
@@ -67,6 +74,7 @@
               class="color-custom-input"
               [(ngModel)]="color"
               name="colorCustom"
+              [disabled]="!esDueno"
               (click)="activarColorPersonalizado()"
               (input)="activarColorPersonalizado()"
               title="Color personalizado"
@@ -165,9 +173,12 @@
         }
       </div>
       <!-- Acciones -->
+      @if (errorGuardar()) {
+        <p class="error-guardar" role="alert">{{ errorGuardar() }}</p>
+      }
       <div class="form-actions">
         <a [routerLink]="['/pasos', paso.id]" class="btn-outline">Cancelar</a>
-        <button type="submit" class="btn-primary">
+        <button type="submit" class="btn-primary" [disabled]="guardando()">
           <ion-icon name="save-outline"></ion-icon>
           Guardar cambios
         </button>

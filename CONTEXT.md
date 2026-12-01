@@ -6,7 +6,7 @@
 
 El problema que resuelve: sustituir el uso de Excel en móvil (muy incómodo) por una app diseñada específicamente para este dominio.
 
-> **Estado actual:** toda la interfaz funciona con **datos de prueba (mock)** en memoria. Supabase, login y AdMob/Analytics están pendientes. Al recargar el navegador los cambios se pierden.
+> **Estado actual (sesión 13):** hay login con Google y **todos los datos se guardan en Supabase** (pasos, trabajaderas, eventos, personas, costaleros, relevos y asistencias). Ya no queda nada solo en memoria. Cada cuenta empieza vacía. Sin anuncios por ahora; la analítica está pendiente.
 
 ### 🤝 Cómo trabajamos
 - **Siempre se actualizan `CONTEXT.md` y `CHANGELOG.md`** al terminar un cambio. Si queda una duda, se deja escrita en "Preguntas pendientes de responder" y se tacha cuando se decide.
@@ -15,7 +15,8 @@ El problema que resuelve: sustituir el uso de Excel en móvil (muy incómodo) po
 - Servidor de desarrollo: `npm start` (http://localhost:4200). Para probar en el móvil se genera el APK (ver "Probar en el móvil").
 
 ### 📌 Dónde lo dejamos (para retomar)
-1. **Siguiente tarea acordada: Supabase (en marcha, sesión 12).** El proyecto existe y responde, la URL y la clave pública ya están en `environment.ts` y el esquema está escrito en `supabase/schema.sql` (falta ejecutarlo en el SQL Editor). Antes: Todavía no hay proyecto creado; los pasos y las fases están en SUPABASE-SETUP.md. Los duplicados de 3 o más fichas ya funcionan de dos en dos (probado, sesión 11).
+0. **Sesión 13 (v0.13.0): login con Google y fase 1 de Supabase (pasos y trabajaderas), pendiente de probar. Falta ejecutar `supabase/migracion-01-capataces.sql` (tabla interna de capataces y último acceso) `supabase/migracion-02-tipo-evento.sql` (tipo de evento) y `supabase/migracion-03-notas-evento.sql` (notas del evento).** La pestaña «Ensayos» ahora es **«Eventos»**: cada uno es de tipo «Ensayo» (se pasa lista y cuenta) u «Otros» (igualá, convivencia, retranqueo...: solo la fecha, sin lista ni estadísticas); ver CHANGELOG 0.13.0. Las cinco fases (pasos, eventos, costaleros, relevos y asistencias) están hechas; falta probarlas en conjunto. Los datos viven en MockDataService (caché en memoria) y PasosRepository los lee y escribe en Supabase; ver CHANGELOG 0.13.0. Google Cloud y Supabase ya están configurados (ver CHANGELOG 0.13.0). Archivos: `core/services/auth.service.ts`, `core/guards/auth.guard.ts` y `features/auth/pages/login`. Falta: probarlo en `http://localhost:8100`, botón «Cerrar sesión» y deep link para el APK.
+1. **Siguiente tarea acordada: Supabase (en marcha, sesión 12).** El proyecto existe y responde, la URL y la clave pública ya están en `environment.ts` y el esquema está escrito en `supabase/schema.sql` (ejecutado en sesión 12; siguiente: login con Google). Antes: Todavía no hay proyecto creado; los pasos y las fases están en SUPABASE-SETUP.md. Los duplicados de 3 o más fichas ya funcionan de dos en dos (probado, sesión 11).
 2. **Relevos:** **decidido (sesión 10): se queda la pestaña nueva** (ahora se llama "Relevos"). La pestaña original y su editor por relevo se han borrado, junto con las miniaturas con iniciales. Pendiente su respuesta sobre el paso "Cristo del Perdón" (pregunta 12).
 3. Preguntas 1 a 8 sin responder; mientras tanto vale el comportamiento descrito en cada una.
 4. Sin hacer todavía: Supabase, login y Equipo (auxiliares). El build de producción ya compila (sesión 10, con el límite de estilos subido); queda por limpiar el código repetido de estilos (ver "Pendiente / Futuro").
@@ -60,10 +61,10 @@ El problema que resuelve: sustituir el uso de Excel en móvil (muy incómodo) po
 | Framework | Angular 22 + Ionic 9 |
 | Mobile runtime | Capacitor 8 |
 | Base de datos | Supabase (PostgreSQL) — pendiente |
-| Autenticación | Supabase Auth (OAuth con Google) — pendiente |
-| Publicidad | Google AdMob (no intrusiva: banners) — pendiente |
-| Analítica | Firebase Analytics — pendiente |
-| Plataforma objetivo | PWA → Android (Google Play) |
+| Autenticación | Supabase Auth (OAuth con Google, flujo PKCE) — implementado en sesión 13, pendiente de probar |
+| Publicidad | **Sin anuncios por ahora** (decisión de la sesión 13, a valorar): AdMob solo existe en apps de Android/iOS, que están descartadas por el coste; en la web sería AdSense, que encaja mal con una app con login |
+| Analítica | **Pendiente, se quiere poner.** Recomendado: Cloudflare Web Analytics (gratis, sin cookies, no pide aviso de cookies) + consultas a la base de datos para el uso real (capataces.ultimo_acceso, pasos, costaleros). Google Analytics 4 solo si hacen falta eventos o embudos (pide aviso de cookies). Ver «Pendiente / Futuro» |
+| Plataforma objetivo | **PWA (web instalable desde el navegador).** Android (Google Play) y iOS (App Store) descartados por el coste; Capacitor y `android/` se conservan sin usar |
 | Lenguaje | TypeScript |
 
 ---
@@ -120,7 +121,6 @@ El proyecto principal. Un capataz puede tener varios pasos.
 | id | UUID | Clave primaria |
 | nombre | string | Nombre del paso (único campo obligatorio al crearlo) |
 | descripcion | string? | Hermandad (ej: "Hermandad de los Estudiantes") |
-| imagen_url | string? | Foto del paso |
 | owner_id | UUID | Capataz propietario |
 | num_trabajaderas | number | Número de trabajaderas |
 | capacidad_trabajadera | number | Costaleros que caben en cada trabajadera (**igual en todas**, dato global del paso) |
@@ -260,7 +260,7 @@ Si no hay registro, el puesto está vacío.
 
 ## 🤝 Equipo / invitar auxiliares (pendiente, para más adelante)
 
-Idea acordada: la invitación se hará por **enlace compartido por WhatsApp**. La persona abre el enlace, le aparece una alerta y debe **aceptar unirse** al paso. Requiere Supabase (login con Google) para funcionar de verdad. De momento el botón "Invitar auxiliar" es solo maqueta.
+**Decidido en la sesión 13: se invita con un enlace.** El capataz crea un enlace (una clave aleatoria, no el id del paso; solo uno activo por paso; caduca a los 7 días; sirve para varias personas; se puede anular y se puede quitar a un auxiliar). Quien lo abre inicia sesión (o se registra) y ve «¿Vas a acceder al paso X? Aceptar / Rechazar». El auxiliar ve y trabaja todo el paso salvo lo que es del dueño (nombre, hermandad, color, fecha, histórico, borrar, invitar y quitar). Los costaleros que añade un auxiliar van al catálogo del dueño. Base de datos hecha en la migración 06 y pantallas hechas (pestaña «Equipo», pantalla de invitación); falta probarlo con dos cuentas (ver CHANGELOG 0.13.0). Antes: **la forma de invitar estaba por decidir** (el capataz escribe a mano el correo, o se manda un mensaje por WhatsApp, o copia un enlace para entrar). La app **nunca sugerirá un listado de correos**: la tabla interna `capataces` no la ve nadie desde la app. Para compartir hará falta una tabla `paso_miembros` y cambiar `es_mi_paso` y las políticas de las tablas que cuelgan del paso. Idea anterior: la invitación se hará por **enlace compartido por WhatsApp**. La persona abre el enlace, le aparece una alerta y debe **aceptar unirse** al paso. Requiere Supabase (login con Google) para funcionar de verdad. De momento el botón "Invitar auxiliar" es solo maqueta.
 Pendiente definir qué puede hacer un auxiliar (permisos).
 
 ---
@@ -268,7 +268,7 @@ Pendiente definir qué puede hacer un auxiliar (permisos).
 ## 💰 Modelo de negocio
 
 - App **gratuita**
-- Monetización con **Google AdMob** (banners no intrusivos, evitar intersticiales en flujos de trabajo críticos)
+- **Sin anuncios por ahora** (sesión 13, a valorar). Antes: Google AdMob con banners no intrusivos. AdMob no funciona en una web (solo en apps nativas) y la alternativa web, AdSense, exige un sitio público con contenido y aviso de cookies, y encaja mal con una herramienta de trabajo con login. Costes actuales: ninguno (Supabase y Cloudflare Pages en planes gratuitos); vigilar sus límites si crece el uso. Si algún día hay que pagar el alojamiento, ver opciones de ingresos (donativo, plan de pago para equipos grandes...)
 
 ---
 
@@ -312,7 +312,7 @@ Dudas abiertas. Mientras no se respondan, el comportamiento actual es el que se 
 4. **"Quien no hace la Salida hace la Entrada"**: solo se aplica cuando el otro extremo ya tiene gente colocada, y si no caben en la trabajadera se quedan fuera sin más aviso que "puestos sin cubrir". ¿Quieres un aviso tipo "N costaleros no han entrado en ningún relevo"?
 5. **Asistencia en la sugerencia**: ya está decidido que se premia la asistencia **antes** que los pasos que saca. Sigue abierta la duda de si debe pesar más que la carga de relevos y el descanso (hoy desempata después de ellos): ¿debe pesar más, por ejemplo no sugerir nunca a quien falte mucho a los ensayos?
 6. **Datos de prueba del Gran Poder**: se interpretó "unos cuantos relevos con gente y otros costaleros fuera" como Salida, Relevo 1 y Entrada con gente y los costaleros de las trabajaderas 6 y 7 fuera de todos (y las trabajaderas 1 a 5 con 8 costaleros para 6 puestos para que roten). ¿Es lo que esperabas?
-7. ~~**Duplicados**~~ **Hecho (sesión 11):** el asistente revisa los grupos de 3 o más fichas de dos en dos y guarda cada pareja descartada (en memoria; pasar a Supabase). Hay una tercera ficha de prueba de Antonio García Pérez.
+7. ~~**Duplicados**~~ **Hecho (sesión 11):** el asistente revisa los grupos de 3 o más fichas de dos en dos y guarda cada pareja descartada (en Supabase desde la sesión 13). Hay una tercera ficha de prueba de Antonio García Pérez.
 8. **Orden de los puestos** dentro de una trabajadera: hoy el capataz coloca libremente. ¿Debe haber una opción para ordenar por calzo?
 9. ~~**Varias cuentas de capataz**~~ **Decidido:** cada capataz ve solo su propio catálogo de costaleros (privados). Ver "Roles de usuario".
 10. ~~**Auxiliar que es capataz en otro paso**~~ **Decidido:** el capataz dueño del paso original **no** puede prohibir que se copien sus costaleros. No son datos sensibles (no se pide DNI), el objetivo es facilitar la vida a los capataces y el auxiliar ya puede ver esos datos en su paso.
@@ -327,15 +327,25 @@ Dudas abiertas. Mientras no se respondan, el comportamiento actual es el que se 
 
 ## 🔮 Pendiente / Futuro
 
+- [ ] **Instrucciones para «Añadir a pantalla de inicio» (sesión 13):** como no habrá app de Android ni de iOS, la forma de tener la app en el móvil es instalarla desde el navegador. Falta explicar cómo hacerlo, sobre todo en iPhone, donde no sale ningún aviso: en Safari, botón Compartir → «Añadir a pantalla de inicio»; en Android con Chrome, menú ⋮ → «Instalar aplicación» o «Añadir a la pantalla de inicio». Ideas: una ayuda en la pantalla de login o en el menú, con pasos distintos según el dispositivo (detectado por el navegador) y que no salga si la app ya está instalada; y una página de ayuda con capturas para mandar por WhatsApp. **Revisado ya:** `manifest.webmanifest` tiene nombre, `display: standalone` y colores, pero (1) los iconos son archivos `.webp` y el manifiesto los declara como `image/png`: hay que corregir el tipo o usar PNG, y (2) **falta el icono para iPhone** (`<link rel="apple-touch-icon">` en `index.html`; iOS no usa los iconos del manifiesto y, sin él, pone una captura de pantalla como icono). Mejor hacerlo cuando la web esté publicada (DESPLIEGUE.md)
+
+- [ ] **Publicar la web (sesión 13):** todavía no está subida a internet. Guía con la recomendación (Cloudflare Pages, gratis y con uso comercial permitido), los pasos y qué configurar en Supabase y Google en `DESPLIEGUE.md`. Hace falta para los enlaces de invitación reales, la verificación de marca de Google y usar la app sin instalar el APK
+
+- [x] **Pantalla de perfil (sesión 14):** `features/auth/pages/perfil/perfil.page`. Ruta `/perfil` dentro del layout principal. Muestra foto de Google (o iniciales), nombre, email, «Cuenta de Google» con el logotipo y el botón «Cerrar sesión» (con confirmación). La flecha «volver» lleva a «Mis Pasos». Versión de la app al final
+
+- [x] **Botón «Cerrar sesión» (sesión 13):** hecho en el pie del menú lateral (`SidebarComponent`), pendiente de probar
+- [ ] **Pantalla de permisos de Google (sesión 13):** muestra el dominio de Supabase y da poca confianza. Elegida la verificación de marca en Google (gratis); pasos en `GOOGLE-LOGIN-MARCA.md`. Necesita dominio propio, página de inicio y política de privacidad
+- [ ] **Foto del paso (sesión 12):** se quitó el campo `imagen_url` porque ninguna pantalla permitía poner una imagen. Si se quiere, hay que añadir la pantalla para elegirla, subirla a Supabase Storage (plan gratuito: 1 GB) y volver a crear la columna con `alter table public.pasos add column imagen_url text`
 - [ ] **Campos de auditoría (sesión 12):** en todas las tablas, `idate` (fecha de inserción), `iuser` (quien inserta), `udate` (fecha de modificación) y `uuser` (quien modifica). Sustituyen a `created_at`/`updated_at`. `iuser` y `uuser` se rellenan con un trigger en la base de datos usando `auth.uid()`, porque la clave pública de Supabase permite llamar a la API sin pasar por la app. Va en `supabase/schema.sql` (fase 1)
 - [x] ~~**Fecha de procesión por defecto (sesión 12)**~~ **Hecho:** si no se indica, se pone el **siguiente 1 de junio posterior a hoy** (hoy 15/12/2026 o 10/01/2027, pone 01/06/2027). Se muestra un texto explicando qué fecha se pone, que al llegar esa fecha el paso pasa a histórico y que se puede cambiar editando el paso. Se descarta el 31/12 porque un paso creado en noviembre pasaría a histórico antes de su Semana Santa. "Histórico" = `fecha_procesion < hoy` (sin campo de estado)
 - **Regla (sesión 12): un paso histórico es de solo lectura.** No se añaden costaleros ni se modifican ensayos, relevos ni datos del paso. Si se añade una pantalla o acción que modifique un paso, hay que ocultarla con `esHistorico` y proteger su ruta con `pasoEditableGuard`
 - **Reglas de copiar y archivar (sesión 12):** al copiar un paso se elige entre color, trabajaderas, ensayos (solo descripción y lugar, sin fecha) y número de relevos (vacíos, necesita las trabajaderas). **Nunca se copian costaleros ni asistencias** (quien no se presente a la igualá no es baja ni forma parte de la cuadrilla). Pasar a histórico a mano se hace desde la ficha del paso (con confirmación) y se puede reabrir mientras no haya pasado la fecha de procesión; `MockDataService.esHistorico()` mira `historico_manual` y `fecha_procesion < hoy`
+- **Límites de texto (sesión 12):** nombre, apellidos y alias de persona 100; teléfono 30; nombre del paso 150; hermandad 250; descripción de ensayo, lugar y calles 150; cada marcha 150; motivo de cancelación del ensayo 100; notas y motivos 2000. Están en `supabase/schema.sql` (checks) y como `maxlength` en los formularios: cambiar los dos a la vez. Los campos de formulario llevan además un contador discreto (`appContador`, visible solo al 80 % del límite); para ponerlo en otro campo: `maxlength` + `appContador` y añadir `ContadorCaracteresDirective` a los `imports` del componente
 - [x] ~~**Pasos históricos (sesión 12):**~~ **Hecho (sesión 12), ver CHANGELOG 0.12.0.**
 - [x] ~~**Pasar un paso a histórico a mano (sesión 12):**~~ **Hecho (sesión 12), ver CHANGELOG 0.12.0.**
 - [x] ~~**Sugerir paso al crearlo (sesión 12):**~~ **Hecho (sesión 12), ver CHANGELOG 0.12.0.**
 - [ ] **Publicar solo como web (sesión 12):** no se pagarán las cuentas de Google Play ni App Store. Se mantienen `android/` y Capacitor sin tocar. Hosting gratuito (Cloudflare Pages, Netlify o GitHub Pages). AdSense (banner discreto) se valorará al final: pide dominio propio, política de privacidad y consentimiento de cookies
-- [ ] **Ping automático a Supabase (sesión 12, aprobado):** escrito en `.github/workflows/supabase-ping.yml` (cada 3 días llama a `public.ping()`). **Falta:** ejecutar `supabase/schema.sql` (crea esa función) y crear en GitHub los secrets `SUPABASE_URL` y `SUPABASE_KEY`. Hacer también copias de seguridad
+- [x] ~~**Ping automático a Supabase (sesión 12)**~~ **Hecho:** esquema ejecutado, secrets creados y workflow probado en verde (`.github/workflows/supabase-ping.yml`, cada 3 días). Si GitHub lo desactiva por 60 días sin actividad, reactivarlo desde la pestaña Actions. Falta hacer copias de seguridad
 - [x] ~~**Botón atrás del móvil = flecha "volver" de cada pantalla**~~ **Hecho (sesión 10):** ahora el botón atrás va a la pantalla "padre" (la misma que la flecha de cada pantalla) con un mapa en `rutaPadre` (`core/utils/navegacion.ts`).
 - [x] ~~**Build de producción roto por los límites de estilos**~~ **Arreglado (sesión 10) subiendo el límite:** el presupuesto `anyComponentStyle` de `angular.json` (configuración `production`) pasa de 2 kB (aviso) / 4 kB (error) a **9 kB (aviso) / 12 kB (error)**. Con eso `npx ng build` compila sin errores ni avisos; los componentes más grandes ocupan unos 9 kB (pestaña de relevos 8,9 kB, detalle de paso 8,6 kB). Sigue pendiente probar el APK de producción firmado antes de Google Play.
 - [ ] **Estilos repetidos: sacarlos a un archivo común (sin código duplicado).** El límite de estilos se ha subido, pero el motivo de fondo es que cada pantalla lleva sus propios estilos y muchos se repiten (botones `.btn-primary`/`.btn-outline`, tarjetas de formulario `.form-card`, campos `.field`, cabeceras `.page-header`/`.page-title`/`.page-subtitle`, avisos, estados vacíos, chips, versión móvil de `.page-container`). Plan: 1) listar lo repetido comparando los `.scss` de las pantallas (los mayores: detalle de paso 10 kB, pestaña de relevos 10 kB, editar paso 8,5 kB, lista de ensayos 8,4 kB, nuevo costalero 8,2 kB, lista de costaleros 7,8 kB, nuevo paso 7,5 kB, detalle de costalero 7 kB, menú lateral 5,9 kB, formulario de ensayo 5,2 kB, pase de lista 5 kB), 2) moverlo a estilos globales (`src/global.scss` o `src/theme/`, con variables `--mc-*`) o a componentes compartidos, 3) borrar los duplicados de cada pantalla, 4) comprobar pantalla por pantalla que no cambia el aspecto (navegador y móvil), 5) bajar de nuevo el límite de `anyComponentStyle` (por ejemplo a 6 kB de aviso / 8 kB de error). Riesgo: que un cambio de aspecto pase desapercibido al unificar estilos casi iguales; hacerlo de una pantalla en una pantalla
@@ -344,7 +354,7 @@ Dudas abiertas. Mientras no se respondan, el comportamiento actual es el que se 
 - [ ] **Pasos externos al crear un costalero nuevo**: hoy "Otros pasos que saca (fuera de tu cuadrilla)" solo se edita en la ficha de la persona (Editar costalero); no se pregunta al añadirlo en un paso
 - [ ] **Hacer commit**: todo el trabajo de la sesión 8 (duplicados, relevos, APK, datos de prueba) está sin commit en git
 - [ ] `ng test` no arranca (no encuentra `vitest`): revisar la versión de vitest con Angular 22
-- [ ] Conectar Supabase (esquema SQL, RLS) y sustituir los datos de prueba
+- [x] ~~Conectar Supabase (esquema SQL, RLS) y sustituir los datos de prueba~~ **Hecho (sesión 13):** todos los datos se guardan en Supabase
 - [ ] Login con Google y protección de rutas
 - [ ] Equipo: invitación de auxiliares por enlace de WhatsApp + permisos
 - [x] Fusionar costaleros duplicados desde el listado global (asistente "¿son la misma persona? / ¿cuál es el correcto?"). Falta guardar las decisiones y tratar grupos de 3 o más fichas de dos en dos
@@ -352,12 +362,13 @@ Dudas abiertas. Mientras no se respondan, el comportamiento actual es el que se 
 - [x] Fechas y meses en español (hecho: idioma `es` registrado en `app.module.ts`)
 - [ ] **Menú "Trabajaderas"** (decidir): hoy no lleva a ninguna pantalla (redirige a Mis Pasos) y nació como hueco de la primera maqueta, sin un uso concreto. Las trabajaderas pertenecen a un paso y ya se gestionan dentro de cada uno (detalle y editar). Propuesta: quitarlo del menú y reservar la idea para el futuro mapa visual de colocación y los relevos, que irían dentro de cada paso
 - [ ] **Menú "Auxiliares"** (decidir): hoy redirige a Mis Pasos. Idea: vista global del equipo con todos los auxiliares de todos tus pasos, a qué pasos tiene acceso cada uno, invitaciones pendientes, invitar a varios pasos de una vez y quitar accesos. Complementa la pestaña "Equipo" de cada paso. Depende de Supabase y de la invitación por WhatsApp; decidir si el enlace se queda o se quita hasta entonces
-- [ ] Relevos: guardar en Supabase; decidir si el orden de los puestos debe seguir el calzo; exportar/compartir los relevos (imagen o PDF)
+- [ ] Relevos (guardar en Supabase: hecho en la sesión 13): decidir si el orden de los puestos debe seguir el calzo; exportar/compartir los relevos (imagen o PDF)
 - [ ] Mapa visual de colocación en el paso
 - [ ] Recorrido de procesión y catálogo de marchas (las marchas de cada relevo ya se pueden apuntar a mano)
 - [ ] Notificaciones push (recordatorio de ensayo)
 - [ ] Exportar datos (PDF de la cuadrilla, lista de asistencia)
-- [ ] AdMob y Firebase Analytics
+- [ ] **Analítica web (sesión 13, se quiere poner):** recomendado Cloudflare Web Analytics (gratis, sin cookies, entiende las páginas de una app de una sola página, un solo script y se activa desde el panel de Cloudflare al publicar la web). Para el uso real de la app (cuántos capataces, cuántos pasos, cuándo entraron) bastan consultas a la base de datos. Google Analytics 4 si se necesitan eventos o embudos, con aviso de cookies. Decidir tras publicar la web (DESPLIEGUE.md)
+- [x] ~~AdMob~~ **Descartado por ahora** (sin anuncios; ver «Modelo de negocio»)
 - [ ] Plataforma iOS (App Store)
 
 ---

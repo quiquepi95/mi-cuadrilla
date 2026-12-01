@@ -17,7 +17,6 @@ export interface Paso {
   id: string;
   nombre: string;           // Ej: "Cristo de la Buena Muerte"
   descripcion?: string;
-  imagen_url?: string;
   owner_id: string;         // UUID del capataz propietario
   num_trabajaderas: number; // Número total de trabajaderas
   capacidad_trabajadera: number; // Costaleros que caben en cada trabajadera (igual en todas)
@@ -63,6 +62,7 @@ export interface Costalero {
   nombre: string;
   apellidos: string;
   telefono?: string;
+  alias?: string;           // apodo de la persona (se lee de su ficha)
   calzo_cm: number;         // Decimal permitido (ej: 0.5, 1.5). 0 = el más alto de la trabajadera (referencia)
   es_aspirante: boolean;
   activo: boolean;          // false = dado de baja o aspirante descartado. No cuenta en listados activos pero permanece en histórico
@@ -75,10 +75,18 @@ export interface Costalero {
 }
 
 // ---- ENSAYO ----
+/**
+ * Tipo de evento de la agenda de un paso. «ensayo» se pasa lista y cuenta en estadísticas y relevos;
+ * «otros» (igualá, convivencia, retranqueo...) solo marca la fecha: ni se pasa lista ni cuenta como ensayo.
+ */
+export type TipoEvento = 'ensayo' | 'otros';
+
 export interface Ensayo {
   id: string;
   paso_id: string;
   fecha: string;            // ISO date string
+  tipo?: TipoEvento;        // vacío = 'ensayo'
+  notas?: string;            // notas libres del evento (por ejemplo, el texto de una charla); hasta 10000 caracteres
   descripcion?: string;
   lugar?: string;
   cancelado?: boolean;           // true = ensayo cancelado (lluvia, etc.). No cuenta como próximo ni se pasa lista

@@ -66,15 +66,15 @@ export class MockDataService {
   private personas = inject(PersonasService);
 
   pasos: Paso[] = [
-    { id: '1', nombre: 'Cristo de la Buena Muerte',           descripcion: 'Paso de misterio. Hermandad de los Estudiantes.', imagen_url: '', owner_id: 'user-1', num_trabajaderas: 10, capacidad_trabajadera: 6, color: '#c9a84c', created_at: '2026-01-01', updated_at: '2026-01-01' },
-    { id: '2', nombre: 'Virgen de la Esperanza',              descripcion: 'Paso de palio. La Macarena.',                     imagen_url: '', owner_id: 'user-1', num_trabajaderas: 7, capacidad_trabajadera: 5, color: '#7b3f9e', created_at: '2026-01-01', updated_at: '2026-01-01' },
-    { id: '3', nombre: 'Nuestro Padre Jesús del Gran Poder',  descripcion: 'Paso de misterio. El Gran Poder.',                imagen_url: '', owner_id: 'user-1', num_trabajaderas: 7, capacidad_trabajadera: 6, color: '#8b0000', created_at: '2026-01-01', updated_at: '2026-01-01' },
+    { id: '1', nombre: 'Cristo de la Buena Muerte',           descripcion: 'Paso de misterio. Hermandad de los Estudiantes.', owner_id: 'user-1', num_trabajaderas: 10, capacidad_trabajadera: 6, color: '#c9a84c', created_at: '2026-01-01', updated_at: '2026-01-01' },
+    { id: '2', nombre: 'Virgen de la Esperanza',              descripcion: 'Paso de palio. La Macarena.',                     owner_id: 'user-1', num_trabajaderas: 7, capacidad_trabajadera: 5, color: '#7b3f9e', created_at: '2026-01-01', updated_at: '2026-01-01' },
+    { id: '3', nombre: 'Nuestro Padre Jesús del Gran Poder',  descripcion: 'Paso de misterio. El Gran Poder.',                owner_id: 'user-1', num_trabajaderas: 7, capacidad_trabajadera: 6, color: '#8b0000', created_at: '2026-01-01', updated_at: '2026-01-01' },
     // Pasos de prueba para los relevos
-    { id: '4', nombre: 'Cristo del Perdón',                   descripcion: 'Prueba de relevos: 4x3 con 6 costaleros que salen en el segundo relevo.', imagen_url: '', owner_id: 'user-1', num_trabajaderas: 4, capacidad_trabajadera: 3, color: '#2e7d6b', created_at: '2026-01-01', updated_at: '2026-01-01' },
-    { id: '5', nombre: 'Virgen de la Alegría',                descripcion: 'Prueba de relevos: 4x3 con dos cuadrillas completas.',                   imagen_url: '', owner_id: 'user-1', num_trabajaderas: 4, capacidad_trabajadera: 3, color: '#2a5d9f', created_at: '2026-01-01', updated_at: '2026-01-01' },
+    { id: '4', nombre: 'Cristo del Perdón',                   descripcion: 'Prueba de relevos: 4x3 con 6 costaleros que salen en el segundo relevo.', owner_id: 'user-1', num_trabajaderas: 4, capacidad_trabajadera: 3, color: '#2e7d6b', created_at: '2026-01-01', updated_at: '2026-01-01' },
+    { id: '5', nombre: 'Virgen de la Alegría',                descripcion: 'Prueba de relevos: 4x3 con dos cuadrillas completas.',                   owner_id: 'user-1', num_trabajaderas: 4, capacidad_trabajadera: 3, color: '#2a5d9f', created_at: '2026-01-01', updated_at: '2026-01-01' },
     // Pasos históricos de prueba (procesión ya pasada)
-    { id: '6', nombre: 'Cristo de las Aguas',                 descripcion: 'Histórico de prueba: 3x3, procesión de 2025.',                           imagen_url: '', owner_id: 'user-1', num_trabajaderas: 3, capacidad_trabajadera: 3, color: '#3a7ca5', fecha_procesion: '2025-04-03', created_at: '2025-01-10', updated_at: '2025-04-04' },
-    { id: '7', nombre: 'Virgen de la Esperanza',              descripcion: 'Histórico de prueba: mismo nombre que un paso actual, procesión de 2025.', imagen_url: '', owner_id: 'user-1', num_trabajaderas: 3, capacidad_trabajadera: 5, color: '#7b3f9e', fecha_procesion: '2025-04-17', created_at: '2025-01-10', updated_at: '2025-04-18' },  ];
+    { id: '6', nombre: 'Cristo de las Aguas',                 descripcion: 'Histórico de prueba: 3x3, procesión de 2025.',                           owner_id: 'user-1', num_trabajaderas: 3, capacidad_trabajadera: 3, color: '#3a7ca5', fecha_procesion: '2025-04-03', created_at: '2025-01-10', updated_at: '2025-04-04' },
+    { id: '7', nombre: 'Virgen de la Esperanza',              descripcion: 'Histórico de prueba: mismo nombre que un paso actual, procesión de 2025.', owner_id: 'user-1', num_trabajaderas: 3, capacidad_trabajadera: 5, color: '#7b3f9e', fecha_procesion: '2025-04-17', created_at: '2025-01-10', updated_at: '2025-04-18' },  ];
 
   trabajaderas: Trabajadera[] = [
     // Cristo (paso 1)
@@ -255,6 +255,31 @@ export class MockDataService {
     { id: 'd15', ensayo_id: 'e8', costalero_id: 'p-c15', estado: 'presente',    notas: '',        created_at: '' },
   ];
 
+  constructor() {
+    // Los datos de prueba de este archivo ya no se usan: cada capataz empieza con la cuenta vacía y
+    // los datos salen de Supabase (pasos y trabajaderas ya; el resto, fase a fase). Se conservan solo como
+    // referencia y para volver a probar los relevos con mucha gente.
+    this.vaciar();
+  }
+
+  /** Id de la cuenta con la sesión iniciada (lo pone PasosRepository al cargar los datos) */
+  miId = '';
+
+  /** ¿Soy el capataz dueño de este paso? Si no, soy auxiliar (me han invitado). */
+  esDueno(paso: Paso): boolean {
+    return paso.owner_id === this.miId;
+  }
+
+  /** Vacía todos los datos en memoria (al arrancar y al cerrar sesión) */
+  vaciar() {
+    this.miId = '';
+    this.pasos = [];
+    this.trabajaderas = [];
+    this.costaleros = [];
+    this.ensayos = [];
+    this.asistencias = [];
+  }
+
   // ----------------------------------------------------------
   // MÉTODOS
   // ----------------------------------------------------------
@@ -318,7 +343,7 @@ export class MockDataService {
     const q = norm(texto);
     const vistos = new Set<string>();
     const resultado: Paso[] = [];
-    for (const p of this.getPasosHistoricos()) { // del más reciente al más antiguo
+    for (const p of this.getPasosHistoricos().filter(x => this.esDueno(x))) { // del más reciente al más antiguo; solo los míos
       const clave = norm(p.nombre);
       if (vistos.has(clave) || (q && !clave.includes(q))) continue;
       vistos.add(clave);
@@ -373,7 +398,7 @@ export class MockDataService {
    */
   private conDatosDePersona(c: Costalero): Costalero {
     const p = this.personas.buscarPorId(c.persona_id);
-    return p ? { ...c, nombre: p.nombre, apellidos: p.apellidos, telefono: p.telefono } : c;
+    return p ? { ...c, nombre: p.nombre, apellidos: p.apellidos, telefono: p.telefono, alias: p.alias } : c;
   }
 
   /** Ensayos de un paso ordenados por fecha (los que no tienen fecha, al final) */

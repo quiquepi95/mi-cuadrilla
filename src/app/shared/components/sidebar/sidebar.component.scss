@@ -199,6 +199,16 @@
   flex-shrink: 0;
 }
 
+.btn-cerrar-sesion {
+  width: 100%;
+  border: none;
+  background: none;
+  font: inherit;
+  margin-top: 4px;
+
+  &:hover { color: var(--mc-danger); .nav-icon { color: var(--mc-danger); } }
+}
+
 .avatar-small {
   width: 32px;
   height: 32px;
@@ -213,6 +223,13 @@
   flex-shrink: 0;
   box-shadow: 0 2px 8px rgba(201, 168, 76, 0.3);
   letter-spacing: 0.05em;
+  overflow: hidden;
+}
+
+.avatar-small img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .user-info {
@@ -235,6 +252,8 @@
   font-size: 0.68rem;
   color: var(--mc-accent);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 500;
 }
 
@@ -290,8 +309,14 @@
 
   .nav-label { display: none; }
 
-  .sidebar-divider,
-  .sidebar-footer { display: none; }
+  .sidebar-divider { display: none; }
+
+  // En el móvil el pie se reduce al botón de cerrar sesión (solo el icono)
+  .sidebar-footer {
+    padding: 0;
+    .nav-item:not(.btn-cerrar-sesion),
+    .app-version { display: none; }
+  }
 
   .collapse-btn { display: none; }
 }

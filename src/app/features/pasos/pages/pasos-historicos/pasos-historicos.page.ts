@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import { MockDataService } from '../../../../core/services/mock-data.service';
+import { pasaLista } from '../../../../core/utils/eventos';
 import { Paso } from '../../../../core/models';
 import { fechaLarga } from '../../../../core/utils/fechas';
 
@@ -43,8 +44,13 @@ export class PasosHistoricosPage implements OnInit {
     return this.mock.getCostalerosByPaso(pasoId).length;
   }
 
+  /** Soy el capataz dueño del paso (copiar un paso es cosa del dueño) */
+  esDueno(paso: Paso): boolean {
+    return this.mock.esDueno(paso);
+  }
+
   getTotalEnsayos(pasoId: string): number {
-    return this.mock.getEnsayosByPaso(pasoId).length;
+    return this.mock.getEnsayosByPaso(pasoId).filter(pasaLista).length;
   }
 
   /** Texto de la fecha de la tarjeta: la procesión, o el día en que se pasó a histórico a mano */

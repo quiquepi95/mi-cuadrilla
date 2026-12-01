@@ -1,5 +1,14 @@
 <div class="tab-content">
 
+  <!-- Los cambios se guardan solos; si no se ha podido, se avisa y se puede reintentar -->
+  @if (relevosRepo.errorGuardado()) {
+    <div class="aviso-guardado" role="alert">
+      <ion-icon name="cloud-offline-outline"></ion-icon>
+      <span>No se han podido guardar los últimos cambios de los relevos. Siguen en pantalla, pero se perderían si cierras la aplicación.</span>
+      <button type="button" class="btn-reintentar" (click)="relevosRepo.reintentar()">Reintentar</button>
+    </div>
+  }
+
   @if (tarjetas.length === 0 && soloLectura) {
     <div class="crear-card">
       <ion-icon name="albums-outline" class="crear-icon"></ion-icon>
@@ -148,9 +157,9 @@
           <!-- Calles -->
           @if (editandoCalles === t.relevo.id) {
             <div class="calles-edicion">
-              <input type="text" name="calleInicio" [(ngModel)]="calleInicio" (keyup.enter)="guardarCalles()"
+              <input maxlength="150" type="text" name="calleInicio" [(ngModel)]="calleInicio" (keyup.enter)="guardarCalles()"
                      placeholder="Calle donde empieza" autocomplete="off" aria-label="Calle donde empieza" />
-              <input type="text" name="calleFin" [(ngModel)]="calleFin" (keyup.enter)="guardarCalles()"
+              <input maxlength="150" type="text" name="calleFin" [(ngModel)]="calleFin" (keyup.enter)="guardarCalles()"
                      placeholder="Calle donde termina" autocomplete="off" aria-label="Calle donde termina" />
             </div>
           } @else if (t.calleInicio || t.calleFin) {
@@ -190,7 +199,7 @@
               }
               <div class="marcha-nueva" [hidden]="soloLectura">
                 <input type="text" [name]="'marcha-' + t.relevo.id" [(ngModel)]="borradorMarcha[t.relevo.id]"
-                       (keyup.enter)="anadirMarcha(t)" placeholder="Añadir marcha" maxlength="80"
+                       (keyup.enter)="anadirMarcha(t)" placeholder="Añadir marcha" maxlength="150"
                        autocomplete="off" aria-label="Nombre de la marcha" />
                 <button class="icono" (click)="anadirMarcha(t)" [disabled]="!(borradorMarcha[t.relevo.id] || '').trim()"
                         aria-label="Añadir marcha" title="Añadir">

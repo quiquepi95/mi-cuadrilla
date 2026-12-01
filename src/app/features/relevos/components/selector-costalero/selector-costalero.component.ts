@@ -115,7 +115,7 @@ export class SelectorCostaleroComponent implements OnInit, OnDestroy {
    */
   get candidatos(): Candidato[] {
     const q = this.busqueda.trim().toLowerCase();
-    const coincide = (c: Costalero) => `${c.nombre} ${c.apellidos}`.toLowerCase().includes(q);
+    const coincide = (c: Costalero) => `${c.nombre} ${c.apellidos} ${c.alias ?? ''}`.toLowerCase().includes(q);
 
     return this.costaleros
       .filter(c => {

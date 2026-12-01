@@ -10,7 +10,7 @@
       <div class="field-row">
         <div class="field" [class.field-error]="nombreInvalido">
           <label class="field-label">Nombre <span class="required">*</span></label>
-          <input
+          <input appContador maxlength="100"
             class="field-input"
             type="text"
             [(ngModel)]="nombre"
@@ -26,7 +26,7 @@
         </div>
         <div class="field" [class.field-error]="apellidosInvalido">
           <label class="field-label">Apellidos <span class="required">*</span></label>
-          <input
+          <input appContador maxlength="100"
             class="field-input"
             type="text"
             [(ngModel)]="apellidos"
@@ -56,7 +56,7 @@
               >
               <div class="sugerencia-avatar">{{ s.nombre[0] }}{{ s.apellidos[0] }}</div>
               <div class="sugerencia-info">
-                <span class="sugerencia-nombre">{{ s.nombre }} {{ s.apellidos }}</span>
+                <span class="sugerencia-nombre">{{ s.nombre }} {{ s.apellidos }}@if (yaEstaEnElPaso(s)) { <em class="sugerencia-ya"> · ya está en este paso</em> }</span>
                 <span class="sugerencia-tel">
                   <ion-icon name="call-outline"></ion-icon>
                   {{ s.telefono }}
@@ -80,7 +80,21 @@
           </button>
         </div>
       }
-      <!-- ── ALERTA DUPLICADO: teléfono de otra persona ── -->
+      <!-- La persona vinculada ya está en este paso: no se puede añadir dos veces -->
+      @if (registroEnElPaso; as r) {
+        <div class="aviso-ya-en-paso" role="alert">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>
+            @if (r.activo) {
+              Esta persona <strong>ya está en este paso</strong>@if (numeroTrabajadera(r)) { (trabajadera {{ numeroTrabajadera(r) }}) }.
+              Una persona solo puede estar una vez en cada paso.
+            } @else {
+              Esta persona <strong>ya estuvo en este paso y está de baja</strong>.
+            }
+            <a [routerLink]="['/pasos', paso!.id, 'costaleros', r.id]">Abrir su ficha{{ r.activo ? '' : ' para volver a darle de alta' }}</a>
+          </span>
+        </div>
+      }      <!-- ── ALERTA DUPLICADO: teléfono de otra persona ── -->
       @if (alertaDuplicado === 'telefono_existe' && personaDuplicada) {
         <div class="alerta-duplicado alerta-error">
           <ion-icon name="warning-outline"></ion-icon>
@@ -114,7 +128,7 @@
           Teléfono
           <span class="field-hint">Identificador único de la persona</span>
         </label>
-        <input
+        <input maxlength="30"
           class="field-input"
           type="tel"
           [(ngModel)]="telefono"
@@ -131,7 +145,7 @@
           Alias / Apodo
           <span class="optional">(opcional)</span>
         </label>
-        <input
+        <input appContador maxlength="100"
           class="field-input"
           type="text"
           [(ngModel)]="alias"
@@ -193,9 +207,12 @@
         </label>
       </div>
       <!-- ── ACCIONES ── -->
+      @if (errorGuardar()) {
+        <p class="error-guardar" role="alert">{{ errorGuardar() }}</p>
+      }
       <div class="form-actions">
         <a [routerLink]="['/pasos', paso.id]" class="btn-outline">Cancelar</a>
-        <button type="submit" class="btn-primary" [disabled]="guardando">
+        <button type="submit" class="btn-primary" [disabled]="guardando() || !!registroEnElPaso">
           <ion-icon name="person-add-outline"></ion-icon>
           Añadir costalero
         </button>

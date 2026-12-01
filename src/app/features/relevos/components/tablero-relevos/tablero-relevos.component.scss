@@ -221,3 +221,18 @@
 
 // Paso histórico: los puestos solo se miran (no se abre el selector)
 .tablero.lectura .puesto { cursor: default; }
+
+// ---- Aviso: no se han podido guardar los cambios ----
+.aviso-guardado {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 12px; padding: 10px 12px; border-radius: 8px;
+  font-size: 0.84rem; line-height: 1.4; color: var(--mc-text);
+  background: var(--mc-danger-subtle); border: 1px solid var(--mc-danger);
+  ion-icon { font-size: 1.2rem; color: var(--mc-danger); flex-shrink: 0; }
+  span { flex: 1 1 220px; }
+}
+.btn-reintentar {
+  padding: 6px 14px; border-radius: 8px; border: 1px solid var(--mc-danger); cursor: pointer;
+  background: transparent; color: var(--mc-danger); font-family: inherit; font-size: 0.8rem; font-weight: 600;
+  &:hover { background: var(--mc-danger); color: #fff; }
+}

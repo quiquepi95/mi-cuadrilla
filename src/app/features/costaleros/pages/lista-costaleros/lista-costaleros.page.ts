@@ -1,9 +1,11 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 
 import { RouterModule } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import { FormsModule } from '@angular/forms';
 import { PersonasService, Persona } from '../../../../core/services/personas.service';
+import { CostalerosRepository } from '../../../../core/services/costaleros.repository';
+import { MENSAJE_ERROR_GUARDAR } from '../../../../core/services/pasos.repository';
 import { MockDataService } from '../../../../core/services/mock-data.service';
 import { AtrasService } from '../../../../core/services/atras.service';
 import { Costalero, Paso } from '../../../../core/models';
@@ -23,6 +25,7 @@ export class ListaCostalerosPage implements OnInit, OnDestroy {
   private personasService = inject(PersonasService);
   private mock = inject(MockDataService);
   private atras = inject(AtrasService);
+  private costalerosRepo = inject(CostalerosRepository);
 
   personas: PersonaConPasos[] = [];
   duplicados: Persona[][] = [];
@@ -39,7 +42,7 @@ export class ListaCostalerosPage implements OnInit, OnDestroy {
   }
 
   cargar() {
-    this.personas = this.personasService.personas.map(p => {
+    this.personas = this.personasService.propias.map(p => {
       // Solo cuentan los pasos en los que la persona está ACTIVA
       const pasos = this.mock.getPasosByPersona(p.id).filter(r => r.costalero.activo);
       return { ...p, pasos };
@@ -99,20 +102,44 @@ export class ListaCostalerosPage implements OnInit, OnDestroy {
     this.quitarAtras?.();
   }
 
+  /** Mientras se guarda en Supabase se bloquean los botones; si falla, se avisa y se puede reintentar */
+  guardando = signal(false);
+  errorGuardar = signal('');
+
   /** "No, son personas distintas": se deja de avisar de esta pareja */
-  noSonLaMisma() {
+  async noSonLaMisma() {
+    if (this.guardando()) return;
     const [a, b] = this.grupoActual;
-    this.personasService.descartarPareja(a, b);
-    this.siguiente();
+    await this.guardarDecision(() => this.costalerosRepo.descartarPareja(a, b));
   }
 
   /** "Este es el correcto": la otra ficha de la pareja se junta en esta */
-  elegirCorrecta(correcta: PersonaConPasos) {
+  async elegirCorrecta(correcta: PersonaConPasos) {
+    if (this.guardando()) return;
     const sobrante = this.grupoActual.find(p => p.id !== correcta.id);
-    if (sobrante) this.mock.fusionarPersonas(correcta.id, sobrante.id);
-    this.mensaje = `Listo: ${correcta.nombre} ${correcta.apellidos} ahora es una sola ficha.`;
-    this.siguiente();
+    const ok = await this.guardarDecision(async () => {
+      if (sobrante) await this.costalerosRepo.fusionar(correcta.id, sobrante.id);
+    });
+    if (ok) this.mensaje = `Listo: ${correcta.nombre} ${correcta.apellidos} ahora es una sola ficha.`;
   }
+
+  /** Ejecuta la decisión; si sale bien pasa a la siguiente pareja, y si no, avisa y se queda en la misma */
+  private async guardarDecision(accion: () => Promise<void>): Promise<boolean> {
+    this.guardando.set(true);
+    this.errorGuardar.set('');
+    try {
+      await accion();
+    } catch {
+      this.errorGuardar.set(MENSAJE_ERROR_GUARDAR);
+      this.guardando.set(false);
+      this.cargar(); // por si la memoria se ha vuelto a leer de Supabase
+      return false;
+    }
+    this.guardando.set(false);
+    this.siguiente();
+    return true;
+  }
+
   private siguiente() {
     this.cargar();
     this.paso = 'misma';

@@ -11,6 +11,7 @@ export interface Persona {
   apellidos: string;
   telefono: string;  // Identificador humano principal
   alias?: string;    // Apodo opcional
+  owner_id?: string;       // Capataz dueño del catálogo donde está la ficha (puede no ser yo: un auxiliar ve las de los costaleros de sus pasos)
   pasos_externos?: number; // Otros pasos que saca fuera de tu cuadrilla (no aparecen en tus pasos). Cuenta como carga para repartir relevos
 }
 
@@ -133,7 +134,7 @@ export class PersonasService {
   buscar(texto: string): Persona[] {
     if (!texto || texto.trim().length < 2) return [];
     const q = texto.trim().toLowerCase();
-    return this.personas.filter(p =>
+    return this.propias.filter(p =>
       `${p.nombre} ${p.apellidos}`.toLowerCase().includes(q) ||
       p.apellidos.toLowerCase().includes(q) ||
       (p.alias?.toLowerCase().includes(q) ?? false)
@@ -157,6 +158,33 @@ export class PersonasService {
   // Las parejas que el capataz ya marc� como "no son la misma persona" no se vuelven a proponer.
   private descartados = new Set<string>();
 
+  /** Sustituye todo el catálogo por lo leído de Supabase (al entrar). pares son las parejas ya descartadas. */
+  cargarDatos(personas: Persona[], pares: [string, string][], miId = '') {
+    this.personas = personas;
+    this.miId = miId;
+    this.descartados = new Set(pares.map(([a, b]) => [a, b].sort().join('|')));
+  }
+
+  /** Añade a la caché una persona que ya se ha guardado en Supabase (con su id definitivo) */
+  anadir(persona: Persona) {
+    this.personas.push(persona);
+  }
+
+  /** Id de mi cuenta: las fichas de otros capataces (que veo por ser auxiliar de sus pasos) no son de mi catálogo */
+  miId = '';
+
+  /** Mi catálogo: las fichas de otros capataces no salen en mi lista de costaleros ni en la revisión de duplicados */
+  get propias(): Persona[] {
+    return this.miId ? this.personas.filter(p => !p.owner_id || p.owner_id === this.miId) : this.personas;
+  }
+
+  /** Vacía las fichas y las decisiones de duplicados (al arrancar y al cerrar sesión) */
+  vaciar() {
+    this.personas = [];
+    this.miId = '';
+    this.descartados.clear();
+  }
+
   private clavePareja(a: Persona, b: Persona): string {
     return [a.id, b.id].sort().join('|');
   }
@@ -164,7 +192,7 @@ export class PersonasService {
   /** Fichas con el mismo nombre y apellidos, agrupadas */
   private gruposMismoNombre(): Persona[][] {
     const grupos: Map<string, Persona[]> = new Map();
-    for (const p of this.personas) {
+    for (const p of this.propias) {
       const clave = `${p.nombre.toLowerCase().trim()} ${p.apellidos.toLowerCase().trim()}`;
       if (!grupos.has(clave)) grupos.set(clave, []);
       grupos.get(clave)!.push(p);

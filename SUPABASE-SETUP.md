@@ -1,6 +1,6 @@
 # Supabase: guía de puesta en marcha
 
-Estado (sesión 12): **proyecto creado y en marcha** (`acuxcxgxbficqcbjgwyw`), URL y clave publishable ya en `src/environments/`. **Fase 1 escrita** en `supabase/schema.sql`: falta ejecutarla en el SQL Editor. Después, crear los secrets del ping en GitHub (ver abajo).
+Estado (sesión 12): **proyecto creado, esquema (fase 1) ejecutado y ping automático funcionando.** Siguiente: fase 2, login con Google.
 
 ## Tanda 1: crear el proyecto (unos 5 minutos)
 
@@ -50,3 +50,12 @@ Auxiliares e invitaciones quedan para después.
 3. GitHub → repositorio `mi-cuadrilla` → **Settings → Secrets and variables → Actions → New repository secret**: `SUPABASE_URL` (la URL del proyecto) y `SUPABASE_KEY` (la clave publishable).
 4. Pestaña **Actions** → **Supabase ping** → **Run workflow** para probarlo. Debe salir en verde. Después se lanza solo cada 3 días.
 5. Si el repositorio es público y no tiene actividad en 60 días, GitHub desactiva las tareas programadas: habría que reactivarla desde Actions.
+
+## Migraciones posteriores (proyecto ya creado)
+
+- **`supabase/migracion-01-capataces.sql`** (sesión 13): crea la tabla interna `capataces` (correo y último acceso, que nadie ve desde la app), el trigger de alta, la función `registrar_acceso()` y las claves foráneas de `owner_id`. Supabase → SQL Editor → New query → pegar todo → Run. Se puede ejecutar más de una vez. Para un proyecto nuevo no hace falta: ya está en `schema.sql`.
+- **supabase/migracion-02-tipo-evento.sql** (sesión 13): añade la columna tipo a ensayos ('ensayo' u 'otros'). Las dos migraciones se ejecutan en orden; para un proyecto nuevo no hacen falta (ya están en schema.sql).
+- **supabase/migracion-03-notas-evento.sql** (sesión 13): añade la columna notas (hasta 10000 caracteres) a ensayos. Ejecutar las tres migraciones en orden.
+- **supabase/migracion-04-costalero-unico-por-paso.sql** (sesión 13): una persona solo puede estar una vez en cada paso (unique persona_id + paso_id en costaleros). Si ya hay repetidas, avisa y no cambia nada.
+- **supabase/migracion-05-relevos-restricciones-diferidas.sql** (sesión 13): hace diferidas las restricciones de unicidad de asignaciones_relevo para poder intercambiar costaleros de puesto. Necesaria para los relevos.
+- **supabase/migracion-06-equipo-auxiliares.sql** (sesión 13): tablas paso_miembros e invitaciones, es_mi_paso incluye a los auxiliares, reglas nuevas en pasos, personas y costaleros, y las funciones del equipo. Ejecutar tras la 05. No rompe la app actual.

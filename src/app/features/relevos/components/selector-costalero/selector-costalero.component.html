@@ -12,11 +12,11 @@
       <p class="picker-aviso">
         <ion-icon name="warning-outline"></ion-icon>
         <span>
-          <strong>{{ c.nombre }} {{ c.apellidos }}</strong> es de otra trabajadera y irá en la
+          <strong>{{ c.nombre }} {{ c.apellidos }}@if (c.alias) { <span class="alias-nombre"> ({{ c.alias }})</span> }</strong> es de otra trabajadera y irá en la
           {{ trabajadera?.numero }}. Puedes dejar una nota (por ejemplo: «va con calzo de 2 cm»).
         </span>
       </p>
-      <input class="picker-input" type="text" name="notaNueva" [(ngModel)]="notaNueva"
+      <input maxlength="2000" class="picker-input" type="text" name="notaNueva" [(ngModel)]="notaNueva"
              placeholder="Nota (opcional)" autocomplete="off" (keyup.enter)="colocarConNota()" />
       <div class="picker-botones">
         <button class="btn-primary" (click)="colocarConNota()">Colocar</button>
@@ -27,11 +27,11 @@
       <p class="picker-aviso picker-aviso-suave">
         <ion-icon name="person-outline"></ion-icon>
         <span>
-          <strong>{{ actual.nombre }} {{ actual.apellidos }}</strong> está en este puesto.
+          <strong>{{ actual.nombre }} {{ actual.apellidos }}@if (actual.alias) { <span class="alias-nombre"> ({{ actual.alias }})</span> }</strong> está en este puesto.
           @if (esDeOtraTrabajadera) { <span class="aviso-otra"> Es de la trabajadera {{ numeroOrigenActual }}.</span> }
         </span>
       </p>
-      <input class="picker-input" type="text" name="notaActual" [(ngModel)]="notaActual"
+      <input maxlength="2000" class="picker-input" type="text" name="notaActual" [(ngModel)]="notaActual"
              placeholder="Nota (ej: va con calzo de 2 cm)" autocomplete="off" (keyup.enter)="guardarNotaActual()" />
       <div class="picker-botones">
         <button class="btn-primary" (click)="guardarNotaActual()">Guardar nota</button>
@@ -54,7 +54,7 @@
           <button class="candidato" [class.seleccionado]="c.esElActual" (click)="elegir(c)">
             <span class="cand-avatar">{{ c.costalero.nombre[0] }}{{ c.costalero.apellidos[0] }}</span>
             <span class="cand-info">
-              <span class="cand-nombre">{{ c.costalero.nombre }} {{ c.costalero.apellidos }}</span>
+              <span class="cand-nombre">{{ c.costalero.nombre }} {{ c.costalero.apellidos }}@if (c.costalero.alias) { <span class="alias-nombre"> ({{ c.costalero.alias }})</span> }</span>
               <span class="cand-meta text-muted">
                 T{{ c.numeroTrabajadera }} · calzo {{ formatCalzo(c.costalero.calzo_cm) }}
               </span>

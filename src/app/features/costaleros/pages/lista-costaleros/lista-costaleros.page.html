@@ -24,6 +24,10 @@
     </div>
   }
 
+  @if (errorGuardar()) {
+    <p class="error-guardar" role="alert">{{ errorGuardar() }}</p>
+  }
+
   @if (mensaje) {
     <div class="mensaje-ok">
       <ion-icon name="checkmark-circle-outline"></ion-icon>
@@ -159,16 +163,20 @@
               <span class="dup-dato"><ion-icon name="call-outline"></ion-icon> {{ p.telefono || 'Sin teléfono' }}</span>
               <span class="dup-dato"><ion-icon name="flame-outline"></ion-icon> {{ getPasosTexto(p) }}</span>
               @if (paso === 'correcta') {
-                <button class="btn-dup btn-dup-primario" (click)="elegirCorrecta(p)">Este es el correcto</button>
+                <button class="btn-dup btn-dup-primario" [disabled]="guardando()" (click)="elegirCorrecta(p)">Este es el correcto</button>
               }
             </div>
           }
         </div>
 
+        @if (errorGuardar()) {
+          <p class="error-guardar" role="alert">{{ errorGuardar() }}</p>
+        }
+
         @if (paso === 'misma') {
           <div class="dup-acciones">
             <button class="btn-dup btn-dup-primario" (click)="paso = 'correcta'">Sí, es la misma</button>
-            <button class="btn-dup" (click)="noSonLaMisma()">No, son distintas</button>
+            <button class="btn-dup" [disabled]="guardando()" (click)="noSonLaMisma()">No, son distintas</button>
           </div>
         } @else {
           <div class="dup-acciones">

@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import { MockDataService } from '../../../../core/services/mock-data.service';
 import { Paso } from '../../../../core/models';
+import { pasaLista } from '../../../../core/utils/eventos';
 
 @Component({
   selector: 'app-lista-pasos',
@@ -21,6 +22,11 @@ export class ListaPasosPage implements OnInit {
     this.pasos = this.mock.getPasos();
   }
 
+  /** Soy el capataz dueño del paso (si no, soy auxiliar) */
+  esDueno(paso: Paso): boolean {
+    return this.mock.esDueno(paso);
+  }
+
   getInitials(nombre: string): string {
     return nombre.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
   }
@@ -30,7 +36,7 @@ export class ListaPasosPage implements OnInit {
   }
 
   getTotalEnsayos(pasoId: string): number {
-    return this.mock.getEnsayosByPaso(pasoId).length;
+    return this.mock.getEnsayosByPaso(pasoId).filter(pasaLista).length;
   }
 
   getTotalCostalerosGlobal(): number {
@@ -40,6 +46,6 @@ export class ListaPasosPage implements OnInit {
   }
 
   getTotalEnsayosGlobal(): number {
-    return this.mock.getEnsayosVigentes().length;
+    return this.mock.getEnsayosVigentes().filter(pasaLista).length;
   }
 }

@@ -2,15 +2,28 @@ import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 import { MainLayoutComponent } from './shared/components/main-layout/main-layout.component';
 import { pasoEditableGuard } from './core/guards/paso-editable.guard';
+import { authGuard } from './core/guards/auth.guard';
 
 const routes: Routes = [
   // Redirigir raíz a pasos
   { path: '', redirectTo: 'pasos', pathMatch: 'full' },
 
+  {
+    path: 'login',
+    loadComponent: () => import('./features/auth/pages/login/login.page').then(m => m.LoginPage),
+  },
+
+  // Enlace de invitación a un paso (fuera del layout: se puede abrir sin sesión y pide entrar)
+  {
+    path: 'invitacion/:clave',
+    loadComponent: () => import('./features/auth/pages/invitacion/invitacion.page').then(m => m.InvitacionPage),
+  },
+
   // Layout principal con sidebar
   {
     path: '',
     component: MainLayoutComponent,
+    canActivate: [authGuard],
     children: [
       {
         path: 'pasos',
@@ -72,6 +85,10 @@ const routes: Routes = [
         path: 'pasos/:pasoId/costaleros/:id',
         canActivate: [pasoEditableGuard],
         loadComponent: () => import('./features/costaleros/pages/detalle-costalero/detalle-costalero.page').then(m => m.DetalleCostaleroPage),
+      },
+      {
+        path: 'perfil',
+        loadComponent: () => import('./features/auth/pages/perfil/perfil.page').then(m => m.PerfilPage),
       },
       { path: 'auxiliares',   redirectTo: 'pasos', pathMatch: 'full' },
     ],

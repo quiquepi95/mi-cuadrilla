@@ -17,7 +17,7 @@
             Nombre del paso
             <span class="required">*</span>
           </label>
-          <input
+          <input appContador maxlength="150"
             class="field-input"
             type="text"
             [(ngModel)]="nombre"
@@ -64,7 +64,7 @@
         <!-- Hermandad -->
         <div class="field">
           <label class="field-label">Hermandad</label>
-          <input
+          <input appContador maxlength="250"
             class="field-input"
             type="text"
             [(ngModel)]="hermandad"
@@ -174,8 +174,8 @@
           <ion-icon name="arrow-back-outline"></ion-icon>
           Volver a datos del paso
         </button>
-        <h1 class="page-title">Fechas de ensayo</h1>
-        <p class="page-subtitle">¿Conoces ya las fechas de los ensayos de <strong>{{ nombre }}</strong>?</p>
+        <h1 class="page-title">Fechas de ensayos y eventos</h1>
+        <p class="page-subtitle">¿Conoces ya las fechas de los ensayos y otros eventos de <strong>{{ nombre }}</strong>?</p>
       </div>
       <!-- Paso resumido -->
       <div class="paso-resumen">
@@ -203,20 +203,22 @@
             >
             <div class="ensayo-form-header">
               <span class="ensayo-num">{{ i + 1 }}</span>
-              <button type="button" class="ensayo-remove-btn" (click)="eliminarEnsayo(i)" title="Eliminar ensayo">
+              <button type="button" class="ensayo-remove-btn" (click)="eliminarEnsayo(i)" title="Eliminar evento">
                 <ion-icon name="close-outline"></ion-icon>
               </button>
             </div>
             <div class="ensayo-form-fields">
+              <!-- Tipo: ensayo (se pasa lista) u otros -->
+              <app-selector-tipo-evento [tipo]="e.tipo" (tipoChange)="e.tipo = $event; renumerar()" [inputId]="'tipo_' + i"></app-selector-tipo-evento>
               <!-- Descripción -->
               <div class="field">
-                <label class="field-label">Nombre del ensayo</label>
-                <input
+                <label class="field-label">Nombre del evento</label>
+                <input appContador maxlength="150"
                   class="field-input"
                   type="text"
                   [(ngModel)]="e.descripcion"
                   [name]="'desc_' + i"
-                  placeholder="Ej: Ensayo 1, Mudá, Retranqueo..."
+                  placeholder="Ej: Ensayo 1, Mudá, Igualá, Convivencia..."
                   />
               </div>
               <!-- Fecha + Lugar -->
@@ -235,7 +237,7 @@
                 </div>
                 <div class="field">
                   <label class="field-label">Lugar</label>
-                  <input
+                  <input appContador maxlength="150"
                     class="field-input"
                     type="text"
                     [(ngModel)]="e.lugar"
@@ -247,19 +249,22 @@
             </div>
           </div>
         }
-        <!-- Botón añadir ensayo -->
+        <!-- Botón añadir evento -->
         <button type="button" class="add-ensayo-btn" (click)="agregarEnsayo()">
           <ion-icon name="add-circle-outline"></ion-icon>
-          Añadir ensayo
+          Añadir evento
         </button>
       </div>
       <!-- Acciones finales -->
+      @if (errorGuardar()) {
+        <p class="error-guardar" role="alert">{{ errorGuardar() }}</p>
+      }
       <div class="form-actions form-actions-final">
-        <button type="button" class="btn-outline" (click)="saltarEnsayos()">
+        <button type="button" class="btn-outline" [disabled]="guardando()" (click)="saltarEnsayos()">
           <ion-icon name="chevron-forward-outline"></ion-icon>
           Ahora no, añadir más tarde
         </button>
-        <button type="button" class="btn-primary" (click)="guardar()">
+        <button type="button" class="btn-primary" [disabled]="guardando()" (click)="guardar()">
           <ion-icon name="checkmark-outline"></ion-icon>
           Crear paso
         </button>

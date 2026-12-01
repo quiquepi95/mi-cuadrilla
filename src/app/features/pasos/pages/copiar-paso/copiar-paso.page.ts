@@ -1,20 +1,22 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular/lazy';
 import { MockDataService } from '../../../../core/services/mock-data.service';
 import { RelevosService } from '../../../../core/services/relevos.service';
+import { MENSAJE_ERROR_GUARDAR } from '../../../../core/services/pasos.repository';
 import { CopiarPasoService } from '../../../../core/services/copiar-paso.service';
 import { fechaProcesionPorDefecto } from '../../../../core/utils/fechas';
 import { Paso } from '../../../../core/models';
 import { VolverFijoComponent } from '../../../../shared/components/volver-fijo/volver-fijo.component';
 import { AvisoFechaProcesionComponent } from '../../../../shared/components/aviso-fecha-procesion/aviso-fecha-procesion.component';
+import { ContadorCaracteresDirective } from '../../../../shared/directives/contador-caracteres.directive';
 
 /** Crea un paso nuevo a partir de otro (normalmente uno histórico), eligiendo qué se copia */
 @Component({
   selector: 'app-copiar-paso',
   standalone: true,
-  imports: [RouterModule, FormsModule, IonicModule, VolverFijoComponent, AvisoFechaProcesionComponent],
+  imports: [RouterModule, FormsModule, IonicModule, VolverFijoComponent, AvisoFechaProcesionComponent, ContadorCaracteresDirective],
   templateUrl: './copiar-paso.page.html',
   styleUrls: ['./copiar-paso.page.scss'],
 })
@@ -71,17 +73,28 @@ export class CopiarPasoPage implements OnInit {
   /** Fecha que se pondrá si no se indica ninguna (para el texto de ayuda) */
   get fechaPorDefecto(): string { return fechaProcesionPorDefecto(); }
 
-  crear() {
+  guardando = signal(false);
+  errorGuardar = signal('');
+
+  async crear() {
     this.submitted = true;
-    if (!this.origen || !this.nombre.trim()) return;
-    const nuevoId = this.copiarService.copiar(this.origen.id, {
-      nombre: this.nombre,
-      fecha_procesion: this.fechaProcesion,
-      color: this.copiarColor,
-      trabajaderas: this.copiarTrabajaderas && this.numTrabajaderas > 0,
-      ensayos: this.copiarEnsayos && this.numEnsayos > 0,
-      relevos: this.copiarRelevos && this.relevosDisponibles,
-    });
-    if (nuevoId) this.router.navigate(['/pasos', nuevoId]);
+    if (!this.origen || !this.nombre.trim() || this.guardando()) return;
+    this.guardando.set(true);
+    this.errorGuardar.set('');
+    try {
+      const nuevoId = await this.copiarService.copiar(this.origen.id, {
+        nombre: this.nombre,
+        fecha_procesion: this.fechaProcesion,
+        color: this.copiarColor,
+        trabajaderas: this.copiarTrabajaderas && this.numTrabajaderas > 0,
+        ensayos: this.copiarEnsayos && this.numEnsayos > 0,
+        relevos: this.copiarRelevos && this.relevosDisponibles,
+      });
+      if (nuevoId) this.router.navigate(['/pasos', nuevoId]);
+    } catch {
+      this.errorGuardar.set(MENSAJE_ERROR_GUARDAR);
+    } finally {
+      this.guardando.set(false);
+    }
   }
 }

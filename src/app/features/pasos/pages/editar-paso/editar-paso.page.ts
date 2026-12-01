@@ -1,9 +1,11 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { ContadorCaracteresDirective } from '../../../../shared/directives/contador-caracteres.directive';
 
 import { RouterModule, Router, ActivatedRoute } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import { FormsModule } from '@angular/forms';
 import { MockDataService } from '../../../../core/services/mock-data.service';
+import { PasosRepository, MENSAJE_ERROR_GUARDAR } from '../../../../core/services/pasos.repository';
 import { VolverFijoComponent } from '../../../../shared/components/volver-fijo/volver-fijo.component';
 import { COLORES_PRESET } from '../../../../core/constants/colores';
 import { fechaProcesionPorDefecto } from '../../../../core/utils/fechas';
@@ -29,7 +31,7 @@ interface Movimiento { desde: string; hasta: string; }
 @Component({
   selector: 'app-editar-paso',
   standalone: true,
-  imports: [RouterModule, IonicModule, FormsModule, VolverFijoComponent, AvisoFechaProcesionComponent],
+  imports: [RouterModule, IonicModule, FormsModule, VolverFijoComponent, AvisoFechaProcesionComponent, ContadorCaracteresDirective],
   templateUrl: './editar-paso.page.html',
   styleUrls: ['./editar-paso.page.scss'],
 })
@@ -37,9 +39,12 @@ export class EditarPasoPage implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private mock = inject(MockDataService);
+  private pasosRepo = inject(PasosRepository);
 
 
   paso?: Paso;
+  /** Soy el capataz dueño: solo él cambia nombre, hermandad, fecha y color (un auxiliar, solo las trabajaderas) */
+  esDueno = true;
 
   // ---- Datos del paso ----
   nombre         = '';
@@ -65,6 +70,7 @@ export class EditarPasoPage implements OnInit {
     const id = this.route.snapshot.paramMap.get('id') || '';
     this.paso = this.mock.getPaso(id);
     if (!this.paso) return;
+    this.esDueno = this.mock.esDueno(this.paso);
 
     this.nombre         = this.paso.nombre;
     this.hermandad      = this.paso.descripcion ?? '';
@@ -109,7 +115,7 @@ export class EditarPasoPage implements OnInit {
     if (this.draft.length >= 20) return;
     this.pendienteQuitar = undefined;
     this.draft.push({
-      id: `t-${this.paso!.id}-${Date.now()}-${this.draft.length}`,
+      id: crypto.randomUUID(), // uuid desde ya: es el id con el que se guarda en Supabase
       nuevo: true,
       diferencia: 0,
       costaleros: 0,
@@ -163,56 +169,38 @@ export class EditarPasoPage implements OnInit {
   }
 
   // ---- Guardar ----
-  guardar() {
+  guardando = signal(false);
+  errorGuardar = signal('');
+
+  async guardar() {
     this.submitted = true;
-    if (!this.nombre.trim() || !this.paso) return;
+    if (!this.nombre.trim() || !this.paso || this.guardando()) return;
+    this.guardando.set(true);
+    this.errorGuardar.set('');
 
-    const ahora = new Date().toISOString();
-
-    // 1. Datos del paso
-    this.paso.nombre                = this.nombre.trim();
-    this.paso.descripcion           = this.hermandad.trim() || undefined;
-    this.paso.fecha_procesion       = this.fechaProcesion || fechaProcesionPorDefecto();
-    this.paso.capacidad_trabajadera = this.capacidad ?? 0;
-    this.paso.color                 = this.color;
-    this.paso.num_trabajaderas      = this.draft.length;
-    this.paso.updated_at            = ahora;
-
-    // 2. Crear las trabajaderas nuevas (antes de mover costaleros, por si alguno se mueve a una nueva)
-    this.draft.forEach((item, i) => {
-      if (item.nuevo) {
-        this.mock.trabajaderas.push({
-          id: item.id,
-          paso_id: this.paso!.id,
-          numero: i + 1,
-          diferencia_altura_cm: item.diferencia ?? 0,
-          created_at: ahora,
-          updated_at: ahora,
-        });
-      }
-    });
-
-    // 3. Mover costaleros de las trabajaderas que se quitan (en el orden en que se decidió)
-    for (const m of this.movimientos) {
-      this.mock.costaleros
-        .filter(c => c.trabajadera_id === m.desde)
-        .forEach(c => { c.trabajadera_id = m.hasta; c.updated_at = ahora; });
+    // Paso, trabajaderas y costaleros que cambian de trabajadera, en Supabase (el número de cada trabajadera es su posición en la lista)
+    try {
+      await this.pasosRepo.guardarPaso(
+        this.paso.id,
+        {
+          nombre: this.nombre.trim(),
+          descripcion: this.hermandad.trim() || undefined,
+          num_trabajaderas: this.draft.length,
+          capacidad_trabajadera: this.capacidad ?? 0,
+          color: this.color,
+          fecha_procesion: this.fechaProcesion || fechaProcesionPorDefecto(),
+        },
+        this.draft.map((item, i) => ({ id: item.id, numero: i + 1, diferencia_altura_cm: item.diferencia ?? 0, nueva: item.nuevo })),
+        this.removidas,
+        this.movimientos,
+      );
+    } catch {
+      this.errorGuardar.set(MENSAJE_ERROR_GUARDAR);
+      this.guardando.set(false);
+      return;
     }
 
-    // 4. Eliminar las trabajaderas quitadas
-    this.mock.trabajaderas = this.mock.trabajaderas.filter(t => !this.removidas.includes(t.id));
-
-    // 5. Posición y diferencia de altura de las que se mantienen
-    this.draft.forEach((item, i) => {
-      if (item.nuevo) return;
-      const t = this.mock.trabajaderas.find(x => x.id === item.id);
-      if (t) {
-        t.numero = i + 1;
-        t.diferencia_altura_cm = item.diferencia ?? 0;
-        t.updated_at = ahora;
-      }
-    });
-
+    this.guardando.set(false);
     this.router.navigate(['/pasos', this.paso.id]);
   }
 }

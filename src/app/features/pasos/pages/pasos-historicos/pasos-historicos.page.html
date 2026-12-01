@@ -55,10 +55,12 @@
                 <ion-icon name="time-outline"></ion-icon>
                 Histórico
               </span>
-              <a class="btn-copiar" [routerLink]="['/pasos', paso.id, 'copiar']">
-                <ion-icon name="copy-outline"></ion-icon>
-                Copiar
-              </a>
+              @if (esDueno(paso)) {
+                <a class="btn-copiar" [routerLink]="['/pasos', paso.id, 'copiar']">
+                  <ion-icon name="copy-outline"></ion-icon>
+                  Copiar
+                </a>
+              }
             </div>
           </div>
         }

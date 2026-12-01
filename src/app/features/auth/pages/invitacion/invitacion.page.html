@@ -1,0 +1,84 @@
+<ion-content class="invitacion-content">
+  <main class="pantalla">
+    <section class="tarjeta">
+      <div class="marco-logo">
+        <img src="assets/icon/favicon.svg" alt="Mi Cuadrilla" width="72" height="72" />
+      </div>
+
+      @switch (estado()) {
+        @case ('cargando') {
+          <h1>Mi Cuadrilla</h1>
+          <p class="texto">Comprobando la invitación…</p>
+        }
+
+        @case ('sin-sesion') {
+          <h1>Te han invitado</h1>
+          <p class="texto">
+            Un capataz te ha invitado a ayudarle con uno de sus pasos en <strong>Mi Cuadrilla</strong>.
+            Inicia sesión para ver de cuál se trata y decidir si aceptas.
+          </p>
+          <button type="button" class="btn-google" [disabled]="trabajando()" (click)="entrarConGoogle()">
+            <svg class="icono-google" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            <span>{{ trabajando() ? 'Conectando…' : 'Entrar con Google' }}</span>
+          </button>
+        }
+
+        @case ('confirmar') {
+          <h1>¿Vas a acceder a este paso?</h1>
+          <div class="paso">
+            <span class="paso-nombre">{{ datos()?.paso_nombre }}</span>
+            @if (datos()?.hermandad) { <span class="paso-hermandad">{{ datos()?.hermandad }}</span> }
+            @if (datos()?.capataz) { <span class="paso-capataz">Te invita {{ datos()?.capataz }}</span> }
+          </div>
+          <p class="texto">
+            Entrarás como <strong>auxiliar</strong>: podrás ver y trabajar los costaleros, los eventos, el pase de lista
+            y los relevos de este paso. ¿Estás de acuerdo?
+          </p>
+          <div class="botones">
+            <button type="button" class="btn-aceptar" [disabled]="trabajando()" (click)="aceptar()">
+              {{ trabajando() ? 'Entrando…' : 'Aceptar' }}
+            </button>
+            <button type="button" class="btn-rechazar" [disabled]="trabajando()" (click)="rechazar()">Rechazar</button>
+          </div>
+        }
+
+        @case ('ya-tiene-acceso') {
+          <h1>Ya tienes acceso</h1>
+          <p class="texto">
+            Ya puedes trabajar con el paso <strong>{{ datos()?.paso_nombre }}</strong>: esta invitación no hace falta.
+          </p>
+          <div class="botones">
+            <button type="button" class="btn-aceptar" (click)="irAlPaso()">Ir al paso</button>
+          </div>
+        }
+
+        @case ('no-valida') {
+          <h1>Enlace no válido</h1>
+          <p class="texto">
+            Este enlace ha caducado o el capataz lo ha anulado. Pídele que te mande uno nuevo.
+          </p>
+          <div class="botones">
+            <button type="button" class="btn-rechazar" (click)="irAMisPasos()">Ir a mis pasos</button>
+          </div>
+        }
+
+        @case ('error') {
+          <h1>No se pudo comprobar</h1>
+          <p class="texto">Ha habido un problema al leer la invitación. Comprueba la conexión e inténtalo de nuevo.</p>
+          <div class="botones">
+            <button type="button" class="btn-aceptar" (click)="irAMisPasos()">Ir a mis pasos</button>
+          </div>
+        }
+      }
+
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+    </section>
+  </main>
+</ion-content>
