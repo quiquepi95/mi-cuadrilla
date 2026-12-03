@@ -54,6 +54,26 @@
   border-radius: 20px;
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6), 0 0 40px rgba(201, 168, 76, 0.12);
   backdrop-filter: blur(6px);
+
+  &.tarjeta-cargando {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 48px 28px;
+    min-height: 200px;
+  }
+
+  .logo-cargando {
+    opacity: 0.85;
+  }
+
+  .spinner {
+    --color: var(--oro);
+    width: 32px;
+    height: 32px;
+  }
   animation: aparecer 0.7s ease-out both;
 }
 

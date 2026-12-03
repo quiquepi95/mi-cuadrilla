@@ -35,6 +35,7 @@ export function rutaPadre(
 
   if (t.length === 0 || (t[0] === 'pasos' && t.length === 1)) return null;
   if (t[0] === 'perfil') return '/pasos';
+  if (t[0] === 'auxiliares') return '/pasos';
 
   if (t[0] === 'pasos') {
     if (t[1] === 'nuevo') return '/pasos';

@@ -7,6 +7,7 @@ import { AlertController, IonicModule } from '@ionic/angular/lazy';
 import { ThemeService } from '../../../core/services/theme.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { PasosRepository } from '../../../core/services/pasos.repository';
+import { MockDataService } from '../../../core/services/mock-data.service';
 import { APP_VERSION } from '../../../core/constants/version';
 
 interface NavItem {
@@ -26,6 +27,7 @@ export class SidebarComponent implements OnInit {
   themeService = inject(ThemeService);
   router = inject(Router);
   auth = inject(AuthService);
+  mock = inject(MockDataService);
   private pasosRepo = inject(PasosRepository);
   private alertCtrl = inject(AlertController);
 
@@ -38,10 +40,11 @@ export class SidebarComponent implements OnInit {
   navItems: NavItem[] = [
     { label: 'Mis Pasos',    icon: 'flame-outline',       route: '/pasos'       },
     { label: 'Costaleros',   icon: 'people-outline',      route: '/costaleros'  },
-    { label: 'Eventos',       icon: 'calendar-outline',    route: '/ensayos'     },
+    { label: 'Eventos',      icon: 'calendar-outline',    route: '/ensayos'     },
     { label: 'Históricos',   icon: 'time-outline',        route: '/historico'   },
-    { label: 'Auxiliares',   icon: 'person-add-outline',  route: '/auxiliares'  },
   ];
+
+  readonly itemAuxiliares: NavItem = { label: 'Auxiliares', icon: 'person-add-outline', route: '/auxiliares' };
 
   constructor() {
     this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed())

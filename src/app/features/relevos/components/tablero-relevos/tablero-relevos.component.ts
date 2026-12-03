@@ -55,6 +55,10 @@ export class TableroRelevosComponent implements OnInit {
   @Input() color = 'var(--mc-accent)';
   /** Paso histórico: solo se puede mirar (no se crean relevos ni se coloca a nadie) */
   @Input() soloLectura = false;
+  /** El usuario puede colocar, sugerir, vaciar y copiar relevos; cambiar el nº de relevos */
+  @Input() puedeRelevos = true;
+  /** El usuario puede editar calles de inicio/fin y marchas de cada relevo */
+  @Input() puedeCallesMarchas = true;
 
   readonly min = MIN_RELEVOS;
   readonly max = MAX_RELEVOS;
@@ -255,6 +259,7 @@ export class TableroRelevosComponent implements OnInit {
   // ---- Calles ----
 
   alternarCalles(t: TarjetaTablero) {
+    if (this.soloLectura || !this.puedeCallesMarchas) return;
     if (this.editandoCalles === t.relevo.id) { this.guardarCalles(); return; }
     this.editandoCalles = t.relevo.id;
     this.calleInicio = t.calleInicio;
@@ -262,7 +267,7 @@ export class TableroRelevosComponent implements OnInit {
   }
 
   guardarCalles() {
-    if (!this.editandoCalles) return;
+    if (!this.editandoCalles || !this.puedeCallesMarchas) return;
     this.relevosService.actualizarCalles(this.editandoCalles, this.calleInicio, this.calleFin);
     this.editandoCalles = null;
     this.cargar();
@@ -276,6 +281,7 @@ export class TableroRelevosComponent implements OnInit {
   }
 
   anadirMarcha(t: TarjetaTablero) {
+    if (this.soloLectura || !this.puedeCallesMarchas) return;
     const texto = (this.borradorMarcha[t.relevo.id] ?? '').trim();
     if (!texto) return;
     this.relevosService.actualizarMarchas(t.relevo.id, [...t.marchas, texto]);
@@ -284,12 +290,14 @@ export class TableroRelevosComponent implements OnInit {
   }
 
   quitarMarcha(t: TarjetaTablero, indice: number) {
+    if (this.soloLectura || !this.puedeCallesMarchas) return;
     this.relevosService.actualizarMarchas(t.relevo.id, t.marchas.filter((_, i) => i !== indice));
     this.cargar();
   }
 
   /** Sube (-1) o baja (+1) una marcha en el orden */
   moverMarcha(t: TarjetaTablero, indice: number, delta: -1 | 1) {
+    if (this.soloLectura || !this.puedeCallesMarchas) return;
     const destino = indice + delta;
     if (destino < 0 || destino >= t.marchas.length) return;
     const lista = [...t.marchas];
@@ -301,7 +309,7 @@ export class TableroRelevosComponent implements OnInit {
   // ---- Puestos ----
 
   abrirPuesto(t: TarjetaTablero, fila: FilaTablero, puesto: PuestoTablero) {
-    if (this.soloLectura) return;
+    if (this.soloLectura || !this.puedeRelevos) return;
     this.seleccion = { relevoId: t.relevo.id, trabajaderaId: fila.trabajadera.id, columna: puesto.columna };
   }
 

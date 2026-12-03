@@ -37,6 +37,23 @@
         }
       </a>
     }
+
+    @if (mock.tieneAuxiliares) {
+      <a
+        class="nav-item"
+        [class.active]="isActive(itemAuxiliares.route)"
+        [routerLink]="itemAuxiliares.route"
+        [title]="collapsed() ? itemAuxiliares.label : ''"
+        >
+        <ion-icon [name]="itemAuxiliares.icon" class="nav-icon"></ion-icon>
+        @if (!collapsed()) {
+          <span class="nav-label">{{ itemAuxiliares.label }}</span>
+        }
+        @if (isActive(itemAuxiliares.route) && collapsed()) {
+          <span class="nav-active-dot"></span>
+        }
+      </a>
+    }
   </div>
 
   <!-- Divider -->

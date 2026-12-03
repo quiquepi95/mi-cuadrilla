@@ -249,6 +249,11 @@ export class PersonasService {
     }
   }
 
+  // ---- Eliminar persona del catálogo ----
+  eliminar(id: string): void {
+    this.personas = this.personas.filter(p => p.id !== id);
+  }
+
   // ---- Fusionar duplicados ----
   // Solo toca el catálogo. Para mover también los costaleros usa MockDataService.fusionarPersonas()
   fusionar(idMantener: string, idEliminar: string) {

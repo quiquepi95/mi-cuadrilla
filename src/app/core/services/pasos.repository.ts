@@ -3,6 +3,7 @@ import { AuthService } from './auth.service';
 import { MockDataService } from './mock-data.service';
 import { PersonasService } from './personas.service';
 import { RelevosService } from './relevos.service';
+import { EquipoRepository } from './equipo.repository';
 import { aEnsayo, FilaEnsayoDb } from './ensayos.repository';
 import { aCostalero, aPersona, FilaCostaleroDb, FilaDescartadoDb, FilaPersonaDb } from './costaleros.mapeo';
 import { aAsignacion, aRelevo, FilaAsignacionDb, FilaRelevoDb, RelevosRepository } from './relevos.repository';
@@ -93,6 +94,7 @@ export class PasosRepository {
   private personas = inject(PersonasService);
   private relevos = inject(RelevosService);
   private relevosRepo = inject(RelevosRepository);
+  private equipo = inject(EquipoRepository);
 
   private cargado = false;
   private cargando?: Promise<void>;
@@ -170,6 +172,26 @@ export class PasosRepository {
     this.mock.asistencias = asistencias.map(aAsistencia);
 
     this.relevosRepo.cargarDatos(relevos.map(aRelevo), asignaciones.map(aAsignacion));
+
+    // Cargar permisos de auxiliar para los pasos donde no soy el dueño
+    const pasosAuxiliar = this.mock.pasos.filter(p => p.owner_id !== miId);
+    this.mock.permisosAuxiliar = new Map();
+    await Promise.all(pasosAuxiliar.map(async p => {
+      const permisos = await this.equipo.misPermisos(p.id);
+      this.mock.permisosAuxiliar.set(p.id, permisos);
+    }));
+
+    // Comprobar si algún paso propio tiene auxiliares (una sola consulta de count)
+    const pasosPropiosIds = this.mock.pasos.filter(p => p.owner_id === miId).map(p => p.id);
+    if (pasosPropiosIds.length > 0) {
+      const { count } = await this.auth.supabase
+        .from('paso_miembros')
+        .select('id', { count: 'exact', head: true })
+        .in('paso_id', pasosPropiosIds);
+      this.mock.tieneAuxiliares = (count ?? 0) > 0;
+    } else {
+      this.mock.tieneAuxiliares = false;
+    }
   }
 
   /**

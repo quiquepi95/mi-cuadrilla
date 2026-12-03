@@ -13,7 +13,6 @@ import { Costalero, Paso } from '../../../../core/models';
 interface PersonaConPasos extends Persona {
   pasos: { paso: Paso; costalero: Costalero }[];
 }
-
 @Component({
   selector: 'app-lista-costaleros',
   standalone: true,
@@ -105,6 +104,34 @@ export class ListaCostalerosPage implements OnInit, OnDestroy {
   /** Mientras se guarda en Supabase se bloquean los botones; si falla, se avisa y se puede reintentar */
   guardando = signal(false);
   errorGuardar = signal('');
+
+  /** Persona pendiente de confirmar borrado */
+  confirmandoBorrar = signal<string | null>(null);
+
+  pedirBorrar(id: string, event: Event) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.confirmandoBorrar.set(id);
+  }
+
+  cancelarBorrar() {
+    this.confirmandoBorrar.set(null);
+  }
+
+  async borrarPersona(p: PersonaConPasos) {
+    if (this.guardando()) return;
+    this.guardando.set(true);
+    this.errorGuardar.set('');
+    try {
+      await this.costalerosRepo.eliminarPersona(p.id);
+      this.confirmandoBorrar.set(null);
+      this.cargar();
+    } catch {
+      this.errorGuardar.set(MENSAJE_ERROR_GUARDAR);
+    } finally {
+      this.guardando.set(false);
+    }
+  }
 
   /** "No, son personas distintas": se deja de avisar de esta pareja */
   async noSonLaMisma() {

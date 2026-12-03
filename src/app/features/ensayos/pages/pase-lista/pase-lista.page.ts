@@ -57,7 +57,9 @@ export class PaseListaPage implements OnInit {
 
     if (this.ensayo) {
       const paso = this.mock.getPaso(this.ensayo.paso_id);
-      this.soloLectura = !!paso && this.mock.esHistorico(paso);
+      const esHistorico = !!paso && this.mock.esHistorico(paso);
+      const permisos = paso ? this.mock.permisosPaso(paso) : null;
+      this.soloLectura = esHistorico || (!!permisos && !permisos.lista);
       const asistencias = this.mock.getAsistenciasByEnsayo(ensayoId);
       this.trabajaderas = this.mock.getTrabajaderasByPaso(this.ensayo.paso_id);
       const costaleros  = this.mock.getCostalerosByPaso(this.ensayo.paso_id);

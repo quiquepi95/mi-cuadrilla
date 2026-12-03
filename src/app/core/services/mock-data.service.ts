@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Paso, Trabajadera, Costalero, Ensayo, Asistencia } from '../models';
+import { Paso, Trabajadera, Costalero, Ensayo, Asistencia, PermisosAuxiliar, PERMISOS_NINGUNO } from '../models';
 import { PersonasService } from './personas.service';
 import { hoyLocal } from '../utils/fechas';
 import { COSTALEROS_PRUEBA_RELEVOS, ENSAYOS_PRUEBA_RELEVOS, generarAsistenciasPrueba } from './datos-prueba-relevos';
@@ -265,14 +265,36 @@ export class MockDataService {
   /** Id de la cuenta con la sesión iniciada (lo pone PasosRepository al cargar los datos) */
   miId = '';
 
+  /**
+   * Permisos del auxiliar por paso_id. Solo se rellena si soy auxiliar (no dueño).
+   * Lo carga PasosRepository al entrar. El dueño no necesita este mapa: tiene acceso total.
+   */
+  permisosAuxiliar = new Map<string, PermisosAuxiliar>();
+
+  /** True si alguno de mis pasos tiene al menos un auxiliar. Lo rellena PasosRepository al cargar. */
+  tieneAuxiliares = false;
+
   /** ¿Soy el capataz dueño de este paso? Si no, soy auxiliar (me han invitado). */
   esDueno(paso: Paso): boolean {
     return paso.owner_id === this.miId;
   }
 
+  /**
+   * Permisos del usuario actual en un paso.
+   * Si es el dueño, todos los permisos activos. Si es auxiliar, los que le dio el capataz.
+   */
+  permisosPaso(paso: Paso): PermisosAuxiliar {
+    if (this.esDueno(paso)) {
+      return { costaleros: true, lista: true, relevos: true, calles_marchas: true, eventos: true };
+    }
+    return this.permisosAuxiliar.get(paso.id) ?? { ...PERMISOS_NINGUNO };
+  }
+
   /** Vacía todos los datos en memoria (al arrancar y al cerrar sesión) */
   vaciar() {
     this.miId = '';
+    this.permisosAuxiliar = new Map();
+    this.tieneAuxiliares = false;
     this.pasos = [];
     this.trabajaderas = [];
     this.costaleros = [];

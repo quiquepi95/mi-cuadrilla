@@ -124,7 +124,33 @@
             >
             <ion-icon name="pencil-outline"></ion-icon>
           </a>
+          <button
+            class="btn-borrar"
+            title="Eliminar de la nómina"
+            (click)="pedirBorrar(p.id, $event)"
+            >
+            <ion-icon name="trash-outline"></ion-icon>
+          </button>
         </div>
+
+        <!-- Confirmación de borrado inline -->
+        @if (confirmandoBorrar() === p.id) {
+          <div class="confirmar-borrar" (click)="$event.stopPropagation()">
+            <p>
+              ¿Eliminar a <strong>{{ p.nombre }} {{ p.apellidos }}</strong> de la nómina?
+              @if (p.pasos.length > 0) {
+                Se borrará también de {{ p.pasos.length === 1 ? 'su paso' : 'sus ' + p.pasos.length + ' pasos' }}
+                (asistencias y puestos de relevo incluidos).
+              }
+            </p>
+            <div class="confirmar-borrar-botones">
+              <button class="btn-peligro-solido" [disabled]="guardando()" (click)="borrarPersona(p)">
+                Sí, eliminar
+              </button>
+              <button class="btn-outline-sm" (click)="cancelarBorrar()">Cancelar</button>
+            </div>
+          </div>
+        }
       </a>
     }
 

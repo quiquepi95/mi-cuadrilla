@@ -195,6 +195,38 @@
   &:hover { border-color: var(--mc-accent); color: var(--mc-accent); background: var(--mc-accent-subtle); }
 }
 
+.btn-borrar {
+  display: flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 7px; cursor: pointer;
+  border: 1px solid var(--mc-border); background: transparent;
+  color: var(--mc-text-muted);
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  ion-icon { font-size: 0.9rem; }
+  &:hover { border-color: var(--mc-danger); color: var(--mc-danger); background: var(--mc-danger-subtle); }
+}
+
+.confirmar-borrar {
+  grid-column: 1 / -1; width: 100%; margin-top: 8px;
+  padding: 12px; border-radius: 8px;
+  background: var(--mc-danger-subtle); border: 1px solid var(--mc-danger);
+  p { margin: 0 0 10px; font-size: 0.84rem; line-height: 1.5; color: var(--mc-text); }
+}
+.confirmar-borrar-botones {
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.btn-peligro-solido {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px; cursor: pointer;
+  font-family: inherit; font-size: 0.82rem; font-weight: 600; border: none;
+  background: var(--mc-danger); color: #fff;
+  &:disabled { opacity: 0.5; cursor: default; }
+}
+.btn-outline-sm {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px; cursor: pointer;
+  font-family: inherit; font-size: 0.82rem; font-weight: 600;
+  background: transparent; color: var(--mc-text); border: 1px solid var(--mc-border);
+  &:hover { border-color: var(--mc-accent); color: var(--mc-accent); }
+}
+
 .badge-multipasos {
   display: inline-flex; align-items: center; gap: 3px;
   font-size: 0.65rem; font-weight: 700; padding: 2px 7px; border-radius: 10px;

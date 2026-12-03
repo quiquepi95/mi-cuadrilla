@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import { AuthService } from '../../../../core/services/auth.service';
 import { DatosInvitacion, EquipoRepository } from '../../../../core/services/equipo.repository';
+import { PasosRepository } from '../../../../core/services/pasos.repository';
 
 type Estado = 'cargando' | 'sin-sesion' | 'confirmar' | 'ya-tiene-acceso' | 'no-valida' | 'error';
 
@@ -23,6 +24,7 @@ export class InvitacionPage implements OnInit {
   private router = inject(Router);
   private auth = inject(AuthService);
   private equipo = inject(EquipoRepository);
+  private pasosRepo = inject(PasosRepository);
 
   estado = signal<Estado>('cargando');
   datos = signal<DatosInvitacion | null>(null);
@@ -69,6 +71,7 @@ export class InvitacionPage implements OnInit {
     this.error.set('');
     try {
       const pasoId = await this.equipo.aceptarInvitacion(this.clave);
+      await this.pasosRepo.recargar();
       await this.router.navigate(['/pasos', pasoId]);
     } catch {
       this.error.set('No se pudo aceptar la invitación. Puede que el enlace haya caducado o se haya anulado.');

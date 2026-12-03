@@ -6,7 +6,7 @@
 
 El problema que resuelve: sustituir el uso de Excel en móvil (muy incómodo) por una app diseñada específicamente para este dominio.
 
-> **Estado actual (sesión 13):** hay login con Google y **todos los datos se guardan en Supabase** (pasos, trabajaderas, eventos, personas, costaleros, relevos y asistencias). Ya no queda nada solo en memoria. Cada cuenta empieza vacía. Sin anuncios por ahora; la analítica está pendiente.
+> **Estado actual (sesión 16):** la app está publicada en **https://mi-cuadrilla.pages.dev** y probada en producción. Hay login con Google, **todos los datos se guardan en Supabase** y el sistema de **permisos de auxiliares está implementado** (migración 07, pendiente de ejecutar y probar). Sin anuncios por ahora; la analítica está pendiente.
 
 ### 🤝 Cómo trabajamos
 - **Siempre se actualizan `CONTEXT.md` y `CHANGELOG.md`** al terminar un cambio. Si queda una duda, se deja escrita en "Preguntas pendientes de responder" y se tacha cuando se decide.
@@ -15,8 +15,7 @@ El problema que resuelve: sustituir el uso de Excel en móvil (muy incómodo) po
 - Servidor de desarrollo: `npm start` (http://localhost:4200). Para probar en el móvil se genera el APK (ver "Probar en el móvil").
 
 ### 📌 Dónde lo dejamos (para retomar)
-0. **Sesión 13 (v0.13.0): login con Google y fase 1 de Supabase (pasos y trabajaderas), pendiente de probar. Falta ejecutar `supabase/migracion-01-capataces.sql` (tabla interna de capataces y último acceso) `supabase/migracion-02-tipo-evento.sql` (tipo de evento) y `supabase/migracion-03-notas-evento.sql` (notas del evento).** La pestaña «Ensayos» ahora es **«Eventos»**: cada uno es de tipo «Ensayo» (se pasa lista y cuenta) u «Otros» (igualá, convivencia, retranqueo...: solo la fecha, sin lista ni estadísticas); ver CHANGELOG 0.13.0. Las cinco fases (pasos, eventos, costaleros, relevos y asistencias) están hechas; falta probarlas en conjunto. Los datos viven en MockDataService (caché en memoria) y PasosRepository los lee y escribe en Supabase; ver CHANGELOG 0.13.0. Google Cloud y Supabase ya están configurados (ver CHANGELOG 0.13.0). Archivos: `core/services/auth.service.ts`, `core/guards/auth.guard.ts` y `features/auth/pages/login`. Falta: probarlo en `http://localhost:8100`, botón «Cerrar sesión» y deep link para el APK.
-1. **Siguiente tarea acordada: Supabase (en marcha, sesión 12).** El proyecto existe y responde, la URL y la clave pública ya están en `environment.ts` y el esquema está escrito en `supabase/schema.sql` (ejecutado en sesión 12; siguiente: login con Google). Antes: Todavía no hay proyecto creado; los pasos y las fases están en SUPABASE-SETUP.md. Los duplicados de 3 o más fichas ya funcionan de dos en dos (probado, sesión 11).
+0. **Sesión 16 (v0.16.0):** permisos de auxiliares implementados. Pendiente ejecutar `migracion-07-permisos-auxiliares.sql` y probar con dos cuentas. Ver CHANGELOG 0.16.0 para el detalle completo.
 2. **Relevos:** **decidido (sesión 10): se queda la pestaña nueva** (ahora se llama "Relevos"). La pestaña original y su editor por relevo se han borrado, junto con las miniaturas con iniciales. Pendiente su respuesta sobre el paso "Cristo del Perdón" (pregunta 12).
 3. Preguntas 1 a 8 sin responder; mientras tanto vale el comportamiento descrito en cada una.
 4. Sin hacer todavía: Supabase, login y Equipo (auxiliares). El build de producción ya compila (sesión 10, con el límite de estilos subido); queda por limpiar el código repetido de estilos (ver "Pendiente / Futuro").

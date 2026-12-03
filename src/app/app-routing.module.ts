@@ -90,7 +90,10 @@ const routes: Routes = [
         path: 'perfil',
         loadComponent: () => import('./features/auth/pages/perfil/perfil.page').then(m => m.PerfilPage),
       },
-      { path: 'auxiliares',   redirectTo: 'pasos', pathMatch: 'full' },
+      {
+        path: 'auxiliares',
+        loadComponent: () => import('./features/auxiliares/pages/lista-auxiliares/lista-auxiliares.page').then(m => m.ListaAuxiliaresPage),
+      },
     ],
   },
 

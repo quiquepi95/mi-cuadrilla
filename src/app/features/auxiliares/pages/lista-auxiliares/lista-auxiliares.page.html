@@ -1,0 +1,128 @@
+<div class="page-container">
+
+  <!-- Cabecera -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Auxiliares</h1>
+      <p class="page-subtitle">Personas con acceso a tus pasos</p>
+    </div>
+  </div>
+
+  <!-- Error -->
+  @if (error()) {
+    <div class="aviso-error" role="alert">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <span>{{ error() }}</span>
+      <button class="btn-reintentar" (click)="cargar()">
+        <ion-icon name="refresh-outline"></ion-icon>
+        Reintentar
+      </button>
+    </div>
+  }
+
+  <!-- Cargando -->
+  @if (cargando()) {
+    <div class="estado-carga">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+      <p>Cargando auxiliares…</p>
+    </div>
+  }
+
+  <!-- Vacío -->
+  @if (!cargando() && !error() && auxiliares().length === 0) {
+    <div class="empty-state">
+      <ion-icon name="people-outline" class="empty-icon"></ion-icon>
+      <h3>Sin auxiliares todavía</h3>
+      <p>Todavía no tienes auxiliares. Invítalos desde la pestaña Equipo de cada paso.</p>
+    </div>
+  }
+
+  <!-- Lista agrupada por auxiliar -->
+  @if (!cargando() && auxiliares().length > 0) {
+    <div class="auxiliares-lista">
+      @for (aux of auxiliares(); track aux.userId) {
+        <div class="auxiliar-card">
+
+          <!-- Fila superior: avatar + nombre + email -->
+          <div class="auxiliar-header">
+            <div class="auxiliar-avatar" aria-hidden="true">{{ aux.iniciales }}</div>
+            <div class="auxiliar-identity">
+              <span class="auxiliar-nombre">{{ nombreVisible(aux) }}</span>
+              @if (aux.nombre && aux.email) {
+                <span class="auxiliar-email">{{ aux.email }}</span>
+              }
+            </div>
+            <span class="auxiliar-num-pasos">
+              {{ aux.accesos.length }} {{ aux.accesos.length === 1 ? 'paso' : 'pasos' }}
+            </span>
+          </div>
+
+          <!-- Un bloque por paso al que tiene acceso -->
+          <div class="pasos-acceso">
+            @for (acceso of aux.accesos; track acceso.paso.id) {
+              <div class="acceso-paso">
+
+                <!-- Nombre del paso con punto de color -->
+                <div class="acceso-paso-nombre">
+                  <span
+                    class="paso-dot"
+                    [style.background]="acceso.paso.color || 'var(--mc-accent)'"
+                    aria-hidden="true"
+                  ></span>
+                  <span class="paso-nombre-texto">{{ acceso.paso.nombre }}</span>
+                </div>
+
+                <!-- Chips de permisos activos -->
+                <div class="permisos-chips">
+                  @let activos = permisosActivos(acceso.permisos);
+                  @if (activos.length === 0) {
+                    <span class="permiso-ninguno">Sin permisos</span>
+                  } @else {
+                    @for (clave of activos; track clave) {
+                      <span class="permiso-chip">{{ etiquetasPermiso[clave] }}</span>
+                    }
+                  }
+                </div>
+
+                <!-- Botón "Quitar" con confirmación inline -->
+                <div class="acceso-actions">
+                  @if (estaConfirmando(aux.userId, acceso.paso.id)) {
+                    <div class="confirmacion-inline" role="alertdialog" aria-label="Confirmar acción">
+                      <span class="confirmacion-texto">¿Quitar de este paso?</span>
+                      <button
+                        class="btn-confirmar"
+                        [disabled]="quitando()"
+                        (click)="quitarDePaso(aux.userId, acceso.paso.id)"
+                      >
+                        @if (quitando()) {
+                          <ion-spinner name="crescent" class="spinner-inline"></ion-spinner>
+                        } @else {
+                          Confirmar
+                        }
+                      </button>
+                      <button class="btn-cancelar" [disabled]="quitando()" (click)="cancelarConfirmacion()">
+                        Cancelar
+                      </button>
+                    </div>
+                  } @else {
+                    <button
+                      class="btn-quitar"
+                      (click)="pedirConfirmacion(aux.userId, acceso.paso.id)"
+                      title="Quitar de este paso"
+                    >
+                      <ion-icon name="person-remove-outline"></ion-icon>
+                      Quitar
+                    </button>
+                  }
+                </div>
+
+              </div>
+            }
+          </div>
+
+        </div>
+      }
+    </div>
+  }
+
+</div>

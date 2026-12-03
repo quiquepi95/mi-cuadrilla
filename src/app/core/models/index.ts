@@ -31,12 +31,26 @@ export interface Paso {
 // ---- MIEMBRO DEL PASO (capataz owner + auxiliares) ----
 export type RolPaso = 'owner' | 'auxiliar';
 
+/** Permisos que el capataz concede a los auxiliares del paso. Todos los auxiliares del paso tienen los mismos. */
+export interface PermisosAuxiliar {
+  costaleros: boolean;      // añadir y editar costaleros
+  lista: boolean;           // pasar lista en ensayos
+  relevos: boolean;         // colocar, sugerir, vaciar, copiar; cambiar nº de relevos
+  calles_marchas: boolean;  // editar calles de inicio/fin y marchas de cada relevo
+  eventos: boolean;         // crear y editar eventos
+}
+
+export const PERMISOS_NINGUNO: PermisosAuxiliar = {
+  costaleros: false, lista: false, relevos: false, calles_marchas: false, eventos: false,
+};
+
 export interface PasoMiembro {
   id: string;
   paso_id: string;
   user_id: string;
   rol: RolPaso;
   created_at: string;
+  permisos: PermisosAuxiliar;
   // Relaciones
   user?: UserProfile;
 }

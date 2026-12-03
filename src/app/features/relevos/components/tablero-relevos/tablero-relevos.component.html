@@ -41,12 +41,12 @@
     <!-- Barra de herramientas -->
     <div class="barra">
       <div class="barra-acciones">
-        @if (!soloLectura && hayPuestosVacios) {
+        @if (!soloLectura && puedeRelevos && hayPuestosVacios) {
           <button class="btn-primary" (click)="sugerirTodos()">
             <ion-icon name="sparkles-outline"></ion-icon> Sugerir los que faltan
           </button>
         }
-        @if (!soloLectura) {
+        @if (!soloLectura && puedeRelevos) {
           <button class="btn-outline" (click)="empezarACambiar()">
             <ion-icon name="options-outline"></ion-icon> Cambiar nº de relevos
           </button>
@@ -122,19 +122,19 @@
               <span class="chip" [class.completo]="t.vacios === 0">{{ t.ocupados }}/{{ totalPuestos }}</span>
             </div>
             <div class="iconos">
-              @if (!soloLectura) {
+              @if (!soloLectura && puedeRelevos) {
                 <button class="icono" (click)="sugerirUno(t)" [disabled]="t.vacios === 0"
                         title="Sugerir los puestos vacíos de este relevo" aria-label="Sugerir este relevo">
                   <ion-icon name="sparkles-outline"></ion-icon>
                 </button>
               }
-              @if (!soloLectura && t.tieneAnterior) {
+              @if (!soloLectura && puedeRelevos && t.tieneAnterior) {
                 <button class="icono" (click)="pedirAccion(t, 'copiar')"
                         title="Copiar el relevo anterior" aria-label="Copiar el relevo anterior">
                   <ion-icon name="copy-outline"></ion-icon>
                 </button>
               }
-              @if (!soloLectura && t.ocupados > 0) {
+              @if (!soloLectura && puedeRelevos && t.ocupados > 0) {
                 <button class="icono icono-peligro" (click)="pedirAccion(t, 'vaciar')"
                         title="Vaciar este relevo" aria-label="Vaciar este relevo">
                   <ion-icon name="trash-outline"></ion-icon>
@@ -145,7 +145,7 @@
                 <ion-icon name="musical-notes-outline"></ion-icon>
                 @if (t.marchas.length > 0) { <span class="contador">{{ t.marchas.length }}</span> }
               </button>
-              @if (!soloLectura) {
+              @if (!soloLectura && puedeCallesMarchas) {
                 <button class="icono" [class.activo]="editandoCalles === t.relevo.id" (click)="alternarCalles(t)"
                         title="Calles donde empieza y termina" aria-label="Editar las calles">
                   <ion-icon [name]="editandoCalles === t.relevo.id ? 'checkmark-outline' : 'location-outline'"></ion-icon>
@@ -177,35 +177,39 @@
                   @for (m of t.marchas; track $index) {
                     <li>
                       <span class="marcha-nombre">{{ m }}</span>
-                      <span class="marcha-botones" [hidden]="soloLectura">
-                        <button class="mini" (click)="moverMarcha(t, $index, -1)" [disabled]="$first"
-                                aria-label="Subir esta marcha" title="Subir">
-                          <ion-icon name="chevron-up-outline"></ion-icon>
-                        </button>
-                        <button class="mini" (click)="moverMarcha(t, $index, 1)" [disabled]="$last"
-                                aria-label="Bajar esta marcha" title="Bajar">
-                          <ion-icon name="chevron-down-outline"></ion-icon>
-                        </button>
-                        <button class="mini mini-peligro" (click)="quitarMarcha(t, $index)"
-                                aria-label="Quitar esta marcha" title="Quitar">
-                          <ion-icon name="close-outline"></ion-icon>
-                        </button>
-                      </span>
+                      @if (!soloLectura && puedeCallesMarchas) {
+                        <span class="marcha-botones">
+                          <button class="mini" (click)="moverMarcha(t, $index, -1)" [disabled]="$first"
+                                  aria-label="Subir esta marcha" title="Subir">
+                            <ion-icon name="chevron-up-outline"></ion-icon>
+                          </button>
+                          <button class="mini" (click)="moverMarcha(t, $index, 1)" [disabled]="$last"
+                                  aria-label="Bajar esta marcha" title="Bajar">
+                            <ion-icon name="chevron-down-outline"></ion-icon>
+                          </button>
+                          <button class="mini mini-peligro" (click)="quitarMarcha(t, $index)"
+                                  aria-label="Quitar esta marcha" title="Quitar">
+                            <ion-icon name="close-outline"></ion-icon>
+                          </button>
+                        </span>
+                      }
                     </li>
                   }
                 </ol>
               } @else {
                 <p class="marchas-vacio text-muted">Aún no hay marchas para este relevo.</p>
               }
-              <div class="marcha-nueva" [hidden]="soloLectura">
-                <input type="text" [name]="'marcha-' + t.relevo.id" [(ngModel)]="borradorMarcha[t.relevo.id]"
-                       (keyup.enter)="anadirMarcha(t)" placeholder="Añadir marcha" maxlength="150"
-                       autocomplete="off" aria-label="Nombre de la marcha" />
-                <button class="icono" (click)="anadirMarcha(t)" [disabled]="!(borradorMarcha[t.relevo.id] || '').trim()"
-                        aria-label="Añadir marcha" title="Añadir">
-                  <ion-icon name="add-outline"></ion-icon>
-                </button>
-              </div>
+              @if (!soloLectura && puedeCallesMarchas) {
+                <div class="marcha-nueva">
+                  <input type="text" [name]="'marcha-' + t.relevo.id" [(ngModel)]="borradorMarcha[t.relevo.id]"
+                         (keyup.enter)="anadirMarcha(t)" placeholder="Añadir marcha" maxlength="150"
+                         autocomplete="off" aria-label="Nombre de la marcha" />
+                  <button class="icono" (click)="anadirMarcha(t)" [disabled]="!(borradorMarcha[t.relevo.id] || '').trim()"
+                          aria-label="Añadir marcha" title="Añadir">
+                    <ion-icon name="add-outline"></ion-icon>
+                  </button>
+                </div>
+              }
             </div>
           }
 
@@ -250,7 +254,7 @@
                         @if (p.asignacion?.nota) { <ion-icon name="document-text-outline" class="p-nota"></ion-icon> }
                         @if (asistenciaTexto(p.costalero); as asist) { <span class="p-asist">{{ asist }}</span> }
                         <app-marcas-costalero class="p-marcas" [costalero]="p.costalero"></app-marcas-costalero>
-                      } @else if (!soloLectura) {
+                      } @else if (!soloLectura && puedeRelevos) {
                         <ion-icon name="add-outline"></ion-icon>
                       }
                     </button>

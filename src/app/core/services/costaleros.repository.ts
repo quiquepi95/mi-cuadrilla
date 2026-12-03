@@ -209,4 +209,38 @@ export class CostalerosRepository {
     this.mock.fusionarPersonas(idMantener, idEliminar);
     this.relevos.purgarHuerfanas(); // los puestos del registro borrado se borraron con él en la base de datos
   }
+
+  /** Elimina una persona y todos sus registros de costalero de la base de datos y de la memoria */
+  async eliminarPersona(personaId: string): Promise<void> {
+    // 1. Borrar todos los registros de costalero de la persona
+    const { error: errorCostaleros } = await this.auth.supabase
+      .from('costaleros')
+      .delete()
+      .eq('persona_id', personaId);
+    if (errorCostaleros) throw errorCostaleros;
+
+    // 2. Borrar la persona
+    const { error: errorPersona } = await this.auth.supabase
+      .from('personas')
+      .delete()
+      .eq('id', personaId);
+    if (errorPersona) {
+      await this.pasos.recargar();
+      throw errorPersona;
+    }
+
+    // 3. Actualizar la memoria
+    // Eliminar los registros de costalero de esta persona
+    this.mock.costaleros = this.mock.costaleros.filter(c => c.persona_id !== personaId);
+
+    // Eliminar las asistencias huérfanas (cuyos costaleros ya no existen en memoria)
+    const costaleroIds = new Set(this.mock.costaleros.map(c => c.id));
+    this.mock.asistencias = this.mock.asistencias.filter(a => costaleroIds.has(a.costalero_id));
+
+    // Limpiar puestos de relevos huérfanos
+    this.relevos.purgarHuerfanas();
+
+    // Eliminar la persona del catálogo
+    this.personas.eliminar(personaId);
+  }
 }

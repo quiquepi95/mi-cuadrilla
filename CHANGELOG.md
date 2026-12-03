@@ -330,6 +330,46 @@ Cosas hechas pero **no comprobadas todavía en el navegador**. Marcar al probarl
 
 ---
 
+## [0.16.0] — 2026-12-03 · Sesión 16: Permisos de auxiliares
+
+### ✅ Hecho
+- **Migración 07** (`supabase/migracion-07-permisos-auxiliares.sql`): cinco columnas boolean en `paso_miembros` e `invitaciones` (`perm_costaleros`, `perm_lista`, `perm_relevos`, `perm_calles_marchas`, `perm_eventos`), todas `false` por defecto. Nuevas funciones RPC: `crear_invitacion` acepta ahora un parámetro JSON con los permisos iniciales; `aceptar_invitacion` los copia a `paso_miembros`; `actualizar_permisos` para cambiarlos después; `mis_permisos` para que la app los lea al cargar; `miembros_del_paso` devuelve ahora también los permisos de cada auxiliar
+- **5 permisos por paso** (globales: todos los auxiliares del mismo paso tienen los mismos; la estructura de `paso_miembros` guarda los permisos por fila, listo para permisos individuales en el futuro con solo cambiar la UI):
+  - **Costaleros**: añadir y editar costaleros del paso
+  - **Pase de lista**: pasar lista de asistencia en los ensayos
+  - **Relevos**: colocar, sugerir, vaciar y copiar relevos; cambiar el número de relevos
+  - **Calles y marchas**: editar calles de inicio/fin y marchas de cada relevo
+  - **Eventos**: crear y editar eventos
+- **Modelos** (`core/models/index.ts`): nueva interfaz `PermisosAuxiliar` y constante `PERMISOS_NINGUNO`
+- **MockDataService**: nuevo mapa `permisosAuxiliar` (por `paso_id`), nuevo método `permisosPaso()` (devuelve todos activos si es dueño, los del mapa si es auxiliar)
+- **PasosRepository**: carga los permisos de los pasos donde el usuario es auxiliar al arrancar (`equipo.misPermisos()` en paralelo), los guarda en `mock.permisosAuxiliar`
+- **EquipoRepository**: nuevo método `crearInvitacion(pasoId, permisos)` (pasa los permisos a la función RPC), `miembros()` devuelve los permisos de cada auxiliar, nuevo método `actualizarPermisos()`, nuevo método `misPermisos()`
+- **EquipoPasoComponent**: rediseñado. Al crear el enlace, el capataz elige los permisos con checkboxes (con etiqueta y descripción de cada uno). Si ya hay auxiliares, los permisos del nuevo enlace se precargan iguales a los actuales. El enlace activo muestra sus permisos como chips. Cada auxiliar muestra sus permisos como chips y tiene un botón «Cambiar permisos» que abre un panel de edición inline; «Guardar» llama a `actualizarPermisos` y actualiza la memoria. Para el auxiliar, el texto ya no dice «Puedes añadir costaleros, pasar lista...» (porque depende de los permisos)
+- **TableroRelevosComponent**: dos nuevos `@Input`: `puedeRelevos` y `puedeCallesMarchas`. Los botones de sugerir, copiar, vaciar, cambiar nº de relevos y los puestos vacíos respetan `puedeRelevos`; los botones de calles, edición de marchas y añadir marchas respetan `puedeCallesMarchas`. `soloLectura` sigue bloqueando todo (pasos históricos)
+- **DetallePasoPage**: calcula `permisos` con `mock.permisosPaso()` al cargar; los propaga al tablero de relevos (`puedeRelevos`, `puedeCallesMarchas`) y condiciona los botones «Añadir costalero», «Nuevo evento», «Editar evento» y el enlace a la ficha del costalero
+- **PaseListaPage**: `soloLectura` se activa también si el auxiliar no tiene el permiso `lista`
+
+### 📍 Estado actual
+> Compila y pasa el lint. **Pendiente de ejecutar `migracion-07-permisos-auxiliares.sql`** en Supabase y probar con dos cuentas.
+
+### ⏭ Pendiente
+- [ ] Ejecutar `supabase/migracion-07-permisos-auxiliares.sql` en Supabase (SQL Editor)
+- [ ] Probar con dos cuentas: crear enlace con permisos, aceptar, verificar que cada área funciona según el permiso y que el capataz puede cambiarlos
+
+---
+
+## [0.15.0] — 2026-12-02 · Sesión 15: Verificación y puesta al día
+
+### ✅ Hecho
+- Confirmado que todas las migraciones (01 a 06) están ejecutadas en Supabase
+- Probado el flujo completo en producción (https://mi-cuadrilla.pages.dev): login, pasos, costaleros, eventos, pase de lista y relevos
+- **Sistema de equipo/auxiliares probado con dos cuentas de Google**: invitación por enlace, aceptación, permisos de auxiliar y restricciones del trigger `pasos_limitar_auxiliar`
+
+### 📍 Estado actual
+> Todo en producción y funcional. No queda nada pendiente de las sesiones anteriores.
+
+---
+
 ## [0.14.0] — 2026-12-01 · Sesión 14: Pantalla de perfil y despliegue en producción
 
 ### ✅ Hecho

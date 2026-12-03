@@ -43,7 +43,7 @@ export class AuthService {
   async signInWithGoogle(): Promise<void> {
     const { error } = await this.supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/pasos` },
+      options: { redirectTo: `${window.location.origin}/login` },
     });
     if (error) throw error;
   }

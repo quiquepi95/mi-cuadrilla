@@ -139,7 +139,7 @@
     <!-- TAB: Trabajaderas y costaleros -->
     @if (activeTab === 'trabajaderas') {
       <div class="tab-content">
-        @if (!esHistorico) {
+        @if (!esHistorico && permisos.costaleros) {
           <div class="tab-actions">
             <button class="btn-primary" [routerLink]="['/pasos', paso.id, 'costaleros', 'nuevo']">
               <ion-icon name="person-add-outline"></ion-icon> Añadir costalero
@@ -194,8 +194,8 @@
                     <a
                       class="costalero-item"
                       [class.inactivo]="!c.activo"
-                      [routerLink]="esHistorico ? null : ['/pasos', paso.id, 'costaleros', c.id]"
-                      [class.lectura]="esHistorico"
+                      [routerLink]="(esHistorico || !permisos.costaleros) ? null : ['/pasos', paso.id, 'costaleros', c.id]"
+                      [class.lectura]="esHistorico || !permisos.costaleros"
                       >
                       <div class="costalero-avatar">
                         {{ c.nombre[0] }}{{ c.apellidos[0] }}
@@ -226,7 +226,9 @@
                           </span>
                         }
                       </div>
-                      <ion-icon name="chevron-forward-outline" class="arrow-icon"></ion-icon>
+                      @if (!esHistorico && permisos.costaleros) {
+                        <ion-icon name="chevron-forward-outline" class="arrow-icon"></ion-icon>
+                      }
                     </a>
                   }
                 </div>
@@ -244,7 +246,7 @@
     <!-- TAB: Eventos (ensayos y otras fechas) -->
     @if (activeTab === 'ensayos') {
       <div class="tab-content">
-        @if (!esHistorico) {
+        @if (!esHistorico && permisos.eventos) {
           <div class="tab-actions">
             <a class="btn-primary" [routerLink]="['/pasos', paso.id, 'ensayos', 'nuevo']">
               <ion-icon name="calendar-outline"></ion-icon> Nuevo evento
@@ -303,16 +305,21 @@
                 }
               </div>
               <div class="ensayo-actions">
-                @if (!e.cancelado && e.tipo !== 'otros') {
+                @if (!esHistorico && !e.cancelado && e.tipo !== 'otros') {
                   <a
                     class="btn-outline-sm"
                     [routerLink]="['/ensayos', e.id, 'lista']"
                     >
                     <ion-icon name="checkmark-circle-outline"></ion-icon>
-                    {{ esHistorico ? 'Ver lista' : 'Pasar lista' }}
+                    {{ permisos.lista ? 'Pasar lista' : 'Ver lista' }}
                   </a>
                 }
-                @if (!esHistorico) {
+                @if (esHistorico && e.tipo !== 'otros') {
+                  <a class="btn-outline-sm" [routerLink]="['/ensayos', e.id, 'lista']">
+                    <ion-icon name="checkmark-circle-outline"></ion-icon> Ver lista
+                  </a>
+                }
+                @if (!esHistorico && permisos.eventos) {
                   <a
                     class="btn-icon"
                     [routerLink]="['/pasos', paso.id, 'ensayos', e.id, 'editar']"
@@ -329,7 +336,13 @@
     }
     <!-- TAB: Relevos: todos los relevos a la vez -->
     @if (activeTab === 'relevos') {
-      <app-tablero-relevos [pasoId]="paso.id" [color]="paso.color || 'var(--mc-accent)'" [soloLectura]="esHistorico"></app-tablero-relevos>
+      <app-tablero-relevos
+        [pasoId]="paso.id"
+        [color]="paso.color || 'var(--mc-accent)'"
+        [soloLectura]="esHistorico"
+        [puedeRelevos]="permisos.relevos"
+        [puedeCallesMarchas]="permisos.calles_marchas">
+      </app-tablero-relevos>
     }
     <!-- TAB: Equipo (enlace de invitación y auxiliares) -->
     @if (activeTab === 'auxiliares') {

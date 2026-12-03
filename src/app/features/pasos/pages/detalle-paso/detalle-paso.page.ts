@@ -6,7 +6,7 @@ import { MockDataService } from '../../../../core/services/mock-data.service';
 import { PasosRepository, MENSAJE_ERROR_GUARDAR } from '../../../../core/services/pasos.repository';
 import { hoyLocal } from '../../../../core/utils/fechas';
 import { pasaLista } from '../../../../core/utils/eventos';
-import { Paso, Trabajadera, Costalero, Ensayo } from '../../../../core/models';
+import { Paso, Trabajadera, Costalero, Ensayo, PermisosAuxiliar, PERMISOS_NINGUNO } from '../../../../core/models';
 import { VolverFijoComponent } from '../../../../shared/components/volver-fijo/volver-fijo.component';
 import { TableroRelevosComponent } from '../../../relevos/components/tablero-relevos/tablero-relevos.component';
 import { EquipoPasoComponent } from '../../../../shared/components/equipo-paso/equipo-paso.component';
@@ -29,6 +29,8 @@ export class DetallePasoPage implements OnInit, AfterViewInit, OnDestroy {
   paso?: Paso;
   /** Soy el capataz dueño del paso (si no, soy auxiliar: no puedo cambiar sus datos, pasarlo a histórico ni invitar) */
   esDueno = true;
+  /** Permisos del usuario actual en este paso */
+  permisos: PermisosAuxiliar = { costaleros: true, lista: true, relevos: true, calles_marchas: true, eventos: true };
   trabajaderas: Trabajadera[] = [];
   costaleros: Costalero[] = [];       // solo activos, ordenados
   ensayos: Ensayo[] = [];
@@ -56,6 +58,7 @@ export class DetallePasoPage implements OnInit, AfterViewInit, OnDestroy {
     this.paso        = this.mock.getPaso(id);
     this.esHistorico = !!this.paso && this.mock.esHistorico(this.paso);
     this.esDueno = !this.paso || this.mock.esDueno(this.paso);
+    this.permisos = this.paso ? this.mock.permisosPaso(this.paso) : { ...PERMISOS_NINGUNO };
     this.puedeReabrir = !!this.paso && this.mock.puedeReabrir(this.paso);
     this.trabajaderas = this.mock.getTrabajaderasByPaso(id);
     this.costaleros  = this.mock.getCostalerosByPaso(id, false)
