@@ -330,6 +330,37 @@ Cosas hechas pero **no comprobadas todavía en el navegador**. Marcar al probarl
 
 ---
 
+## [0.17.0] — 2026-12-03 · Sesión 17: Login, permisos de auxiliares, pantalla de auxiliares y borrar costalero
+
+### ✅ Hecho
+
+**Login con PKCE corregido**
+- `signInWithGoogle()` ahora redirige a `/login` en vez de `/pasos`, para que `supabase-js` procese el `?code=` en una ruta sin guard
+- `LoginPage` escucha `onAuthStateChange`: mientras espera el primer evento muestra una pantalla de carga (icono de la app + spinner dorado) en vez del formulario, eliminando el parpadeo. Cuando llega la sesión navega a `/pasos`; cuando llega sin sesión muestra el formulario normal
+- Roto el ciclo de dependencias `PasosRepository → EquipoRepository → PasosRepository`: `EquipoRepository` ya no inyecta `PasosRepository`; quien necesita `recargar()` tras `aceptarInvitacion` o `salirDelPaso` lo hace en su propio componente (`InvitacionPage` y `EquipoPasoComponent`)
+
+**Permisos de auxiliares (migración 07)**
+- Ejecutar `supabase/migracion-07-permisos-auxiliares.sql` en Supabase antes de usar esta versión
+- Probado con dos cuentas: crear enlace con permisos, aceptar, verificar restricciones por área
+- Bug corregido: marchas y calles usaban `[hidden]` (el elemento seguía en el DOM y era interactivo); cambiado a `@if` en el template y guardas en los métodos del componente (`anadirMarcha`, `quitarMarcha`, `moverMarcha`, `alternarCalles`, `guardarCalles`)
+- Flecha de edición del costalero en la pestaña Trabajaderas oculta si el auxiliar no tiene permiso de costaleros
+
+**Pantalla de auxiliares (`/auxiliares`)**
+- Nueva pantalla (`features/auxiliares/pages/lista-auxiliares/`) accesible desde el menú lateral
+- Muestra todos los auxiliares de todos tus pasos agrupados por auxiliar; por cada acceso: nombre del paso con su color, chips de permisos activos, botón «Quitar» con confirmación inline
+- El ítem «Auxiliares» del menú **solo aparece si tienes al menos un auxiliar**: `MockDataService.tieneAuxiliares` (boolean), calculado al arrancar con una consulta de count a `paso_miembros`; se resetea a `false` al cerrar sesión
+
+**Borrar costalero del catálogo global**
+- Botón de papelera junto al lápiz en cada ficha del listado de costaleros
+- Confirmación inline con aviso de cuántos pasos perderá (asistencias y puestos de relevo incluidos)
+- `CostalerosRepository.eliminarPersona()`: borra primero los registros de costalero en Supabase (en cascada sus asistencias y puestos), luego la persona; actualiza la memoria
+- `PersonasService.eliminar()`: nuevo método que filtra la persona de la lista en memoria
+
+### 📍 Estado actual
+> Compila y pasa el lint. Pendiente de probar en producción tras el push.
+
+---
+
 ## [0.16.0] — 2026-12-03 · Sesión 16: Permisos de auxiliares
 
 ### ✅ Hecho

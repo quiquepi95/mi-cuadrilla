@@ -6,7 +6,7 @@
 
 El problema que resuelve: sustituir el uso de Excel en móvil (muy incómodo) por una app diseñada específicamente para este dominio.
 
-> **Estado actual (sesión 16):** la app está publicada en **https://mi-cuadrilla.pages.dev** y probada en producción. Hay login con Google, **todos los datos se guardan en Supabase** y el sistema de **permisos de auxiliares está implementado** (migración 07, pendiente de ejecutar y probar). Sin anuncios por ahora; la analítica está pendiente.
+> **Estado actual (sesión 17):** la app está publicada en **https://mi-cuadrilla.pages.dev**. Login con Google corregido (sin parpadeo). Permisos de auxiliares completos y probados (migración 07 ejecutada). Pantalla de auxiliares hecha. Borrar costalero del catálogo global implementado. Sin anuncios; analítica pendiente.
 
 ### 🤝 Cómo trabajamos
 - **Siempre se actualizan `CONTEXT.md` y `CHANGELOG.md`** al terminar un cambio. Si queda una duda, se deja escrita en "Preguntas pendientes de responder" y se tacha cuando se decide.
@@ -15,7 +15,7 @@ El problema que resuelve: sustituir el uso de Excel en móvil (muy incómodo) po
 - Servidor de desarrollo: `npm start` (http://localhost:4200). Para probar en el móvil se genera el APK (ver "Probar en el móvil").
 
 ### 📌 Dónde lo dejamos (para retomar)
-0. **Sesión 16 (v0.16.0):** permisos de auxiliares implementados. Pendiente ejecutar `migracion-07-permisos-auxiliares.sql` y probar con dos cuentas. Ver CHANGELOG 0.16.0 para el detalle completo.
+0. **Sesión 17 (v0.17.0):** login corregido, permisos de auxiliares probados, pantalla de auxiliares hecha, borrar costalero implementado. Pendiente push a producción y probar ahí. Ver CHANGELOG 0.17.0.
 2. **Relevos:** **decidido (sesión 10): se queda la pestaña nueva** (ahora se llama "Relevos"). La pestaña original y su editor por relevo se han borrado, junto con las miniaturas con iniciales. Pendiente su respuesta sobre el paso "Cristo del Perdón" (pregunta 12).
 3. Preguntas 1 a 8 sin responder; mientras tanto vale el comportamiento descrito en cada una.
 4. Sin hacer todavía: Supabase, login y Equipo (auxiliares). El build de producción ya compila (sesión 10, con el límite de estilos subido); queda por limpiar el código repetido de estilos (ver "Pendiente / Futuro").
