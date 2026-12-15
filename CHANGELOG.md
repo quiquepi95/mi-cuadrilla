@@ -49,11 +49,18 @@ Registro de cambios por sesión de trabajo. Cada entrada indica la fecha, lo que
 - Ahora "hector", "Héctor" y "HÉCTOR" encuentran a Héctor
 
 **Eliminar barra de autocompletado del teclado en móvil**
-- `autocomplete="off"` añadido en los 7 formularios de la app: nuevo costalero, ficha del costalero, editar costalero, formulario de ensayo, copiar paso, editar paso y nuevo paso
-- Suprime la barra de contraseñas/tarjetas/ubicaciones que aparecía encima del teclado en Android
+- `autocomplete="new-password"` y después `autocomplete="one-time-code"` añadidos en los 7 formularios y todos sus inputs
+- Inputs señuelo ocultos (`username` + `password`) al inicio de cada formulario para que Chrome los "absorba"
+- **Resultado:** funciona en Samsung Browser y en el APK (WebView). Chrome en Android lo ignora deliberadamente en todas sus versiones recientes; no hay solución por código. Se deja como está
+
+**Login con Google en el APK de Android**
+- Añadido `intent-filter` con esquema `com.micuadrilla.app` en `AndroidManifest.xml` para que Android intercepte la redirección de vuelta
+- `AuthService.signInWithGoogle()`: en nativo usa `com.micuadrilla.app://login` como `redirectTo` en vez de la URL web
+- `AppComponent`: escucha `appUrlOpen` de Capacitor; cuando llega el deep link extrae el `?code=` y llama a `supabase.auth.exchangeCodeForSession()` directamente (en el WebView nativo `window.location` no cambia, así que supabase-js no detecta el código automáticamente)
+- Añadir en Supabase → Authentication → URL Configuration → Redirect URLs: `com.micuadrilla.app://**`
 
 ### 📍 Estado actual
-> Compila y pasa el lint. Pendiente de probar en producción tras el push.
+> Compila y pasa el lint. Login funcionando en web y en APK. Barra de autocompletado de Chrome Android sin solución por código.
 
 ---
 
