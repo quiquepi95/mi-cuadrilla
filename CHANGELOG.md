@@ -4,6 +4,59 @@ Registro de cambios por sesión de trabajo. Cada entrada indica la fecha, lo que
 
 ---
 
+## [0.18.0] — 2026-12-15 · Sesión 18: UX móvil, mejoras de formularios y búsqueda sin tildes
+
+### ✅ Hecho
+
+**Recargar al pulsar el logo**
+- El nombre "Mi Cuadrilla" y el icono del sidebar son ahora un botón que llama a `window.location.reload()`. Al pasar el cursor baja la opacidad. Funciona igual en el sidebar colapsado (solo icono)
+
+**Lista de costaleros activos en Editar paso**
+- El texto "X costaleros" de cada trabajadera se convierte en botón desplegable/plegable que muestra los costaleros activos (nombre y apellidos, con alias si lo tienen). Los costaleros de baja no aparecen. Ordenados por nombre
+
+**Borrar paso (solo para el dueño)**
+- Botón "Borrar paso" en la ficha del paso, junto a "Pasar a histórico". Solo visible para el dueño de un paso no histórico
+- Confirmación inline con aviso explícito de que se eliminan costaleros, ensayos, asistencias y relevos, y que no tiene vuelta atrás
+- Usa el método `PasosRepository.eliminarPaso()` que ya existía
+
+**Avatar del costalero con el color del paso**
+- El círculo con las iniciales en la pestaña Trabajaderas usa el color del paso en vez del dorado fijo
+
+**Calzo y diferencia de altura: decimales con coma**
+- Los cuatro inputs numéricos de calzo y diferencia pasan de `type="number"` a `type="text" inputmode="decimal"`
+- Aceptan tanto coma como punto al escribir y convierten al número correcto al guardar (`replace(',', '.')`)
+- Los placeholders muestran coma (`0,5`, `1,5...`)
+- Los valores al abrir el campo ya se muestran con coma si tienen decimales
+- Afecta a: ficha del costalero (editar), nuevo costalero, editar paso y diferencia inline en la ficha del paso
+
+**Compactación del detalle del paso en móvil**
+- Hero: icono + título + descripción en una sola línea (antes el icono iba apilado encima)
+- Botones del hero: texto corto en móvil ("Editar · Historificar · Borrar", "Copiar · Reabrir") con letra y padding reducidos, en una sola línea. En escritorio se mantiene el texto largo
+- Stats: grid de 2 columnas compactas en móvil (menos padding, iconos y fuente más pequeños)
+
+**Compactación de Mis Pasos en móvil**
+- Stats en grid de 2 columnas compactas, igual que el detalle del paso
+
+**Color del chip de costaleros por trabajadera**
+- Antes solo había rojo cuando superaba la capacidad. Ahora tres estados:
+  - 🔴 Rojo: menos costaleros que la capacidad (falta gente)
+  - 🟡 Dorado: exactamente la capacidad (completo)
+  - 🟢 Verde: más costaleros que la capacidad (hay rotación)
+
+**Búsqueda sin tildes ni mayúsculas**
+- Nueva función `normalizar()` en `core/utils/texto.ts` (elimina diacríticos con `normalize('NFD')` y pasa a minúsculas)
+- Aplicada en `PersonasService.buscar()` (autocompletar al añadir costalero), `gruposMismoNombre()` (detección de duplicados) y el buscador del listado global de costaleros
+- Ahora "hector", "Héctor" y "HÉCTOR" encuentran a Héctor
+
+**Eliminar barra de autocompletado del teclado en móvil**
+- `autocomplete="off"` añadido en los 7 formularios de la app: nuevo costalero, ficha del costalero, editar costalero, formulario de ensayo, copiar paso, editar paso y nuevo paso
+- Suprime la barra de contraseñas/tarjetas/ubicaciones que aparecía encima del teclado en Android
+
+### 📍 Estado actual
+> Compila y pasa el lint. Pendiente de probar en producción tras el push.
+
+---
+
 ## [0.1.0] — 2026-11-07 · Sesión 1: Scaffolding inicial
 
 ### ✅ Hecho

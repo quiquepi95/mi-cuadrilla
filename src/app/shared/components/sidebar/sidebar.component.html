@@ -2,14 +2,14 @@
 
   <!-- Header / Logo -->
   <div class="sidebar-header">
-    <div class="logo-area">
+    <button type="button" class="logo-area logo-btn" (click)="recargar()" title="Recargar la aplicación">
       <ion-icon name="flame-outline" class="logo-icon"></ion-icon>
       @if (!collapsed()) {
         <div class="logo-text-area">
           <span class="logo-text">Mi Cuadrilla</span>
         </div>
       }
-    </div>
+    </button>
     <button class="collapse-btn" (click)="toggle()" [title]="collapsed() ? 'Expandir menú' : 'Colapsar menú'">
       <ion-icon [name]="collapsed() ? 'chevron-forward-outline' : 'chevron-back-outline'"></ion-icon>
     </button>

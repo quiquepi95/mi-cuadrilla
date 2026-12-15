@@ -18,23 +18,32 @@
         @if (!esHistorico) {
           <a class="btn-outline" [routerLink]="['/pasos', paso.id, 'editar']">
             <ion-icon name="settings-outline"></ion-icon>
-            Editar
+            <span class="btn-txt-largo">Editar</span>
+            <span class="btn-txt-corto">Editar</span>
           </a>
           @if (esDueno) {
-            <button type="button" class="btn-outline" (click)="confirmandoHistorico = !confirmandoHistorico">
+            <button type="button" class="btn-outline" (click)="confirmandoHistorico = !confirmandoHistorico; confirmandoBorrar = false">
               <ion-icon name="time-outline"></ion-icon>
-              Pasar a histórico
+              <span class="btn-txt-largo">Pasar a histórico</span>
+              <span class="btn-txt-corto">Historificar</span>
+            </button>
+            <button type="button" class="btn-outline btn-peligro" (click)="confirmandoBorrar = !confirmandoBorrar; confirmandoHistorico = false">
+              <ion-icon name="trash-outline"></ion-icon>
+              <span class="btn-txt-largo">Borrar paso</span>
+              <span class="btn-txt-corto">Borrar</span>
             </button>
           }
         } @else if (esDueno) {
           <a class="btn-outline" [routerLink]="['/pasos', paso.id, 'copiar']">
             <ion-icon name="copy-outline"></ion-icon>
-            Copiar paso
+            <span class="btn-txt-largo">Copiar paso</span>
+            <span class="btn-txt-corto">Copiar</span>
           </a>
           @if (puedeReabrir) {
             <button type="button" class="btn-outline" (click)="reabrir()">
               <ion-icon name="arrow-undo-outline"></ion-icon>
-              Reabrir paso
+              <span class="btn-txt-largo">Reabrir paso</span>
+              <span class="btn-txt-corto">Reabrir</span>
             </button>
           }
         }
@@ -52,6 +61,18 @@
         <div class="confirmar-historico-botones">
           <button type="button" class="btn-primary" (click)="pasarAHistorico()">Sí, pasar a histórico</button>
           <button type="button" class="btn-outline" (click)="confirmandoHistorico = false">Cancelar</button>
+        </div>
+      </div>
+    }
+    @if (confirmandoBorrar && !esHistorico && esDueno) {
+      <div class="confirmar-borrar">
+        <p>
+          ¿Borrar <strong>{{ paso.nombre }}</strong>? Se eliminarán todos sus costaleros, ensayos, asistencias y relevos.
+          <strong>Esta acción no se puede deshacer.</strong>
+        </p>
+        <div class="confirmar-historico-botones">
+          <button type="button" class="btn-primary btn-peligro-primario" (click)="borrarPaso()">Sí, borrar el paso</button>
+          <button type="button" class="btn-outline" (click)="confirmandoBorrar = false">Cancelar</button>
         </div>
       </div>
     }
@@ -159,7 +180,7 @@
                     <span class="trabajadera-meta text-muted">
                       @if (editandoDif() === t.id) {
                         Diferencia (cm):
-                        <input class="dif-input" type="number" min="0" max="999" step="0.5" inputmode="decimal"
+                        <input class="dif-input" type="text" inputmode="decimal"
                                [value]="difTexto" (input)="difTexto = $any($event.target).value"
                                (keydown.enter)="guardarDiferencia(t)" (keydown.escape)="cancelarDiferencia()"
                                aria-label="Diferencia de altura en centímetros" />
@@ -182,7 +203,10 @@
                   </div>
                 </div>
                 <div class="trabajadera-count">
-                  <span class="count-chip" [class.over]="contarActivos(t.id) > paso.capacidad_trabajadera">
+                  <span class="count-chip"
+                    [class.chip-bajo]="contarActivos(t.id) < paso.capacidad_trabajadera"
+                    [class.chip-lleno]="contarActivos(t.id) === paso.capacidad_trabajadera"
+                    [class.chip-sobre]="contarActivos(t.id) > paso.capacidad_trabajadera">
                     {{ contarActivos(t.id) }}
                     <ion-icon name="person-outline"></ion-icon>
                   </span>
@@ -197,7 +221,7 @@
                       [routerLink]="(esHistorico || !permisos.costaleros) ? null : ['/pasos', paso.id, 'costaleros', c.id]"
                       [class.lectura]="esHistorico || !permisos.costaleros"
                       >
-                      <div class="costalero-avatar">
+                      <div class="costalero-avatar" [style.background]="paso.color || 'var(--mc-accent)'"  >
                         {{ c.nombre[0] }}{{ c.apellidos[0] }}
                       </div>
                       <div class="costalero-info">

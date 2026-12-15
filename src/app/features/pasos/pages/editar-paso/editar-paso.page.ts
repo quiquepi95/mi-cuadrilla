@@ -21,8 +21,8 @@ import { Paso } from '../../../../core/models';
 interface TrabajaderaDraft {
   id: string;
   nuevo: boolean;
-  diferencia: number | null;  // diferencia de altura en cm respecto a la de referencia
-  costaleros: number;         // todos los registros asignados (activos y de baja)
+  diferencia: string;   // texto libre; se parsea al guardar (acepta coma o punto)
+  costaleros: number;   // todos los registros asignados (activos y de baja)
   activos: number;
 }
 
@@ -66,6 +66,21 @@ export class EditarPasoPage implements OnInit {
 
   submitted = false;
 
+  /** ids de trabajaderas con la lista de costaleros desplegada */
+  trabListaAbierta = new Set<string>();
+
+  toggleListaCostaleros(id: string) {
+    if (!this.trabListaAbierta.delete(id)) this.trabListaAbierta.add(id);
+  }
+
+  getCostalerosActivosDe(trabId: string): { nombre: string; apellidos: string; alias?: string }[] {
+    if (!this.paso) return [];
+    return this.mock.costaleros
+      .filter(c => c.trabajadera_id === trabId && c.activo && c.paso_id === this.paso!.id)
+      .map(c => ({ nombre: c.nombre, apellidos: c.apellidos, alias: c.alias }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre) || a.apellidos.localeCompare(b.apellidos));
+  }
+
   ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id') || '';
     this.paso = this.mock.getPaso(id);
@@ -84,7 +99,7 @@ export class EditarPasoPage implements OnInit {
       return {
         id: t.id,
         nuevo: false,
-        diferencia: t.diferencia_altura_cm,
+        diferencia: String(t.diferencia_altura_cm).replace('.', ','),
         costaleros: registros.length,
         activos: registros.filter(c => c.activo).length,
       };
@@ -115,9 +130,9 @@ export class EditarPasoPage implements OnInit {
     if (this.draft.length >= 20) return;
     this.pendienteQuitar = undefined;
     this.draft.push({
-      id: crypto.randomUUID(), // uuid desde ya: es el id con el que se guarda en Supabase
+      id: crypto.randomUUID(),
       nuevo: true,
-      diferencia: 0,
+      diferencia: '0',
       costaleros: 0,
       activos: 0,
     });
@@ -190,7 +205,7 @@ export class EditarPasoPage implements OnInit {
           color: this.color,
           fecha_procesion: this.fechaProcesion || fechaProcesionPorDefecto(),
         },
-        this.draft.map((item, i) => ({ id: item.id, numero: i + 1, diferencia_altura_cm: item.diferencia ?? 0, nueva: item.nuevo })),
+        this.draft.map((item, i) => ({ id: item.id, numero: i + 1, diferencia_altura_cm: Math.max(0, Math.round(Number(String(item.diferencia).replace(',', '.')) * 10) / 10) || 0, nueva: item.nuevo })),
         this.removidas,
         this.movimientos,
       );

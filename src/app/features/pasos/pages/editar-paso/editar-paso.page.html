@@ -1,4 +1,4 @@
-<div class="page-container">
+﻿<div class="page-container">
 
   <!-- No encontrado -->
   @if (!paso) {
@@ -15,7 +15,7 @@
       <h1 class="page-title">Editar paso</h1>
       <p class="page-subtitle">Los cambios se aplican al pulsar "Guardar cambios"</p>
     </div>
-    <form class="form-card" (ngSubmit)="guardar()">
+    <form class="form-card" autocomplete="off" (ngSubmit)="guardar()">
       <!-- ── DATOS DEL PASO ── -->
       <div class="section-title">
         <ion-icon name="flame-outline"></ion-icon>
@@ -149,22 +149,36 @@
             <div class="trab-info">
               <span class="trab-nombre">Trabajadera {{ i + 1 }}</span>
               <span class="trab-meta">
-                {{ t.activos }} costalero{{ t.activos !== 1 ? 's' : '' }}
+                @if (t.activos > 0) {
+                  <button type="button" class="trab-lista-btn" (click)="toggleListaCostaleros(t.id)">
+                    {{ t.activos }} costalero{{ t.activos !== 1 ? 's' : '' }}
+                    <ion-icon [name]="trabListaAbierta.has(t.id) ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
+                  </button>
+                } @else {
+                  Sin costaleros
+                }
                 @if (t.nuevo) {
                   <span class="trab-nueva">· nueva</span>
                 }
               </span>
+              @if (trabListaAbierta.has(t.id)) {
+                <ul class="trab-costaleros-lista">
+                  @for (c of getCostalerosActivosDe(t.id); track c) {
+                    <li>{{ c.nombre }} {{ c.apellidos }}@if (c.alias) { <span class="trab-alias"> ({{ c.alias }})</span> }</li>
+                  }
+                </ul>
+              }
             </div>
             <div class="trab-diff">
               <label class="trab-diff-label">Diferencia</label>
               <div class="trab-diff-input">
                 <input
                   class="field-input diff-input"
-                  type="number"
+                  type="text"
+                  inputmode="decimal"
                   [(ngModel)]="t.diferencia"
                   [name]="'diff_' + t.id"
-                  min="0"
-                  step="0.5"
+                  placeholder="0"
                   />
                 <span class="trab-diff-unit">cm</span>
               </div>

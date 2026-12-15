@@ -42,7 +42,7 @@ export class NuevoCostaleroPage implements OnInit, OnDestroy {
   telefono      = '';
   alias         = '';
   trabajaderaId = '';
-  calzo_cm: number | null = null;
+  calzo_cm = '';          // texto libre; se parsea al guardar (acepta coma o punto)
   es_aspirante  = false;
 
   // ---- Autocompletar ----
@@ -226,7 +226,7 @@ export class NuevoCostaleroPage implements OnInit, OnDestroy {
 
       await this.costalerosRepo.crearCostalero(origen, this.paso!.id, {
         trabajadera_id: this.trabajaderaId,
-        calzo_cm:       this.calzo_cm ?? 0,
+        calzo_cm:       Math.max(0, Math.round(Number(this.calzo_cm.replace(',', '.')) * 10) / 10) || 0,
         es_aspirante:   this.es_aspirante,
       });
     } catch (e) {

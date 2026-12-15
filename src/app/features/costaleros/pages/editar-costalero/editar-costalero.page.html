@@ -1,4 +1,4 @@
-<div class="page-container">
+﻿<div class="page-container">
 
   @if (persona) {
     <!-- Volver: barra fija arriba mientras se hace scroll -->
@@ -21,7 +21,7 @@
   }
 
   @if (persona) {
-    <form class="form-card" (ngSubmit)="guardar()">
+    <form class="form-card" autocomplete="off" (ngSubmit)="guardar()">
       <!-- Aviso informativo -->
       <div class="info-banner">
         <ion-icon name="information-circle-outline"></ion-icon>

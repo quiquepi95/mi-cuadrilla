@@ -146,6 +146,21 @@
 .trab-meta   { font-size: 0.75rem; color: var(--mc-text-muted); }
 .trab-nueva  { color: var(--mc-accent); }
 
+.trab-lista-btn {
+  background: none; border: none; padding: 0; margin: 0; cursor: pointer; font: inherit;
+  font-size: 0.75rem; color: var(--mc-accent); display: inline-flex; align-items: center; gap: 3px;
+  &:hover { text-decoration: underline; }
+  ion-icon { font-size: 0.8rem; }
+}
+
+.trab-costaleros-lista {
+  list-style: none; padding: 6px 0 2px; margin: 0;
+  display: flex; flex-direction: column; gap: 2px;
+  li { font-size: 0.8rem; color: var(--mc-text-secondary); padding-left: 2px; }
+}
+
+.trab-alias { color: var(--mc-text-muted); font-size: 0.75rem; }
+
 .trab-diff { display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
 .trab-diff-label { font-size: 0.68rem; color: var(--mc-text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
 .trab-diff-input { display: flex; align-items: center; gap: 5px; }

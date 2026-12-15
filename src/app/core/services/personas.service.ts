@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { PERSONAS_PRUEBA_RELEVOS } from './datos-prueba-relevos';
+import { normalizar } from '../utils/texto';
 
 // ============================================================
 // PERSONA — identidad real de un costalero
@@ -133,11 +134,11 @@ export class PersonasService {
   // ---- Buscar por texto (nombre + apellidos) — para autocompletar ----
   buscar(texto: string): Persona[] {
     if (!texto || texto.trim().length < 2) return [];
-    const q = texto.trim().toLowerCase();
+    const q = normalizar(texto.trim());
     return this.propias.filter(p =>
-      `${p.nombre} ${p.apellidos}`.toLowerCase().includes(q) ||
-      p.apellidos.toLowerCase().includes(q) ||
-      (p.alias?.toLowerCase().includes(q) ?? false)
+      normalizar(`${p.nombre} ${p.apellidos}`).includes(q) ||
+      normalizar(p.apellidos).includes(q) ||
+      (p.alias ? normalizar(p.alias).includes(q) : false)
     ).slice(0, 6); // máximo 6 sugerencias
   }
 
@@ -193,7 +194,7 @@ export class PersonasService {
   private gruposMismoNombre(): Persona[][] {
     const grupos: Map<string, Persona[]> = new Map();
     for (const p of this.propias) {
-      const clave = `${p.nombre.toLowerCase().trim()} ${p.apellidos.toLowerCase().trim()}`;
+      const clave = normalizar(`${p.nombre} ${p.apellidos}`);
       if (!grupos.has(clave)) grupos.set(clave, []);
       grupos.get(clave)!.push(p);
     }

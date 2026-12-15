@@ -1,4 +1,4 @@
-<div class="page-container">
+﻿<div class="page-container">
 
   <!-- No encontrado -->
   @if (noEncontrado) {
@@ -17,7 +17,7 @@
         <p class="page-subtitle">Elige el tipo y ponle el nombre que quieras: Ensayo 3, Mudá, Igualá, Convivencia...</p>
       }
     </div>
-    <form class="form-card" (ngSubmit)="guardar()">
+    <form class="form-card" autocomplete="off" (ngSubmit)="guardar()">
       <!-- Tipo de evento: ensayo (se pasa lista) u otros (solo marca la fecha) -->
       <app-selector-tipo-evento [(tipo)]="tipo" inputId="tipo-evento"></app-selector-tipo-evento>
       <!-- Nombre -->

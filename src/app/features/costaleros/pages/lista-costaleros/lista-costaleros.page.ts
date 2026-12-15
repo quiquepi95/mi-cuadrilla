@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import { FormsModule } from '@angular/forms';
 import { PersonasService, Persona } from '../../../../core/services/personas.service';
+import { normalizar } from '../../../../core/utils/texto';
 import { CostalerosRepository } from '../../../../core/services/costaleros.repository';
 import { MENSAJE_ERROR_GUARDAR } from '../../../../core/services/pasos.repository';
 import { MockDataService } from '../../../../core/services/mock-data.service';
@@ -54,11 +55,11 @@ export class ListaCostalerosPage implements OnInit, OnDestroy {
     let lista = this.personas;
 
     if (this.filtro.trim().length >= 2) {
-      const q = this.filtro.trim().toLowerCase();
+      const q = normalizar(this.filtro);
       lista = lista.filter(p =>
-        `${p.nombre} ${p.apellidos}`.toLowerCase().includes(q) ||
+        normalizar(`${p.nombre} ${p.apellidos}`).includes(q) ||
         p.telefono.includes(q) ||
-        (p.alias?.toLowerCase().includes(q) ?? false)
+        (p.alias ? normalizar(p.alias).includes(q) : false)
       );
     }
 

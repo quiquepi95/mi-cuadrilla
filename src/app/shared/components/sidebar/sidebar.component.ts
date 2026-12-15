@@ -59,6 +59,10 @@ export class SidebarComponent implements OnInit {
     this.collapsed.update(v => !v);
   }
 
+  recargar() {
+    window.location.reload();
+  }
+
   /** Pide confirmación y cierra la sesión de Supabase; después vuelve a la pantalla de login */
   async cerrarSesion() {
     const alerta = await this.alertCtrl.create({

@@ -39,7 +39,7 @@ export class DetalleCostaleroPage implements OnInit {
 
   // Campos editables (copia hasta pulsar guardar)
   trabajaderaId = '';
-  calzo_cm: number | null = null;
+  calzo_cm = '';          // texto libre; se parsea al guardar (acepta coma o punto)
   es_aspirante = false;
   dadoDeBaja   = false;
   notas        = '';
@@ -61,7 +61,7 @@ export class DetalleCostaleroPage implements OnInit {
     this.persona = this.personas.buscarPorId(this.registro.persona_id);
 
     this.trabajaderaId = this.registro.trabajadera_id;
-    this.calzo_cm      = this.registro.calzo_cm;
+    this.calzo_cm      = String(this.registro.calzo_cm).replace('.', ',');
     this.es_aspirante  = this.registro.es_aspirante;
     this.dadoDeBaja    = !this.registro.activo;
     this.notas         = this.registro.notas ?? '';
@@ -103,9 +103,10 @@ export class DetalleCostaleroPage implements OnInit {
     this.errorGuardar.set('');
 
     try {
+      const calzo = Math.round(Number(this.calzo_cm.replace(',', '.')) * 10) / 10;
       await this.costalerosRepo.guardarRegistro(this.registro.id, {
         trabajadera_id: this.trabajaderaId,
-        calzo_cm:       this.calzo_cm ?? 0,
+        calzo_cm:       Number.isFinite(calzo) && calzo >= 0 ? calzo : 0,
         es_aspirante:   this.es_aspirante,
         activo:         !this.dadoDeBaja,
         notas:          this.notas.trim(),

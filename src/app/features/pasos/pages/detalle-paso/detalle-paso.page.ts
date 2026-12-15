@@ -48,6 +48,8 @@ export class DetallePasoPage implements OnInit, AfterViewInit, OnDestroy {
   puedeReabrir = false;
   /** Panel de confirmación de «Pasar a histórico» */
   confirmandoHistorico = false;
+  /** Panel de confirmación de «Borrar paso» */
+  confirmandoBorrar = false;
 
   ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id') || '1';
@@ -139,6 +141,19 @@ export class DetallePasoPage implements OnInit, AfterViewInit, OnDestroy {
     this.router.navigate(['/pasos']);
   }
 
+  async borrarPaso() {
+    if (!this.paso) return;
+    this.errorGuardar.set('');
+    try {
+      await this.pasosRepo.eliminarPaso(this.paso.id);
+    } catch {
+      this.errorGuardar.set(MENSAJE_ERROR_GUARDAR);
+      this.confirmandoBorrar = false;
+      return;
+    }
+    this.router.navigate(['/pasos']);
+  }
+
   estaEnVariosPasos(c: Costalero): boolean {
     return c.activo && this.personasEnVariosPasos.has(c.persona_id);
   }
@@ -172,7 +187,7 @@ export class DetallePasoPage implements OnInit, AfterViewInit, OnDestroy {
 
   editarDiferencia(t: Trabajadera) {
     this.errorDif.set('');
-    this.difTexto = String(t.diferencia_altura_cm);
+    this.difTexto = String(t.diferencia_altura_cm).replace('.', ',');
     this.editandoDif.set(t.id);
     setTimeout(() => (document.querySelector('.dif-input') as HTMLInputElement | null)?.select());
   }

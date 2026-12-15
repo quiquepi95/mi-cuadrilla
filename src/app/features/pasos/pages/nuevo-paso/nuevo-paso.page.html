@@ -1,4 +1,4 @@
-<div class="page-container">
+﻿<div class="page-container">
 
   <!-- ================================================================
   PASO 1 — Datos del paso
@@ -10,7 +10,7 @@
         <h1 class="page-title">Nuevo Paso</h1>
         <p class="page-subtitle">Solo el nombre es obligatorio, el resto lo puedes completar después</p>
       </div>
-      <form class="form-card" (ngSubmit)="continuar()">
+      <form class="form-card" autocomplete="off" (ngSubmit)="continuar()">
         <!-- Nombre -->
         <div class="field" [class.field-error]="nombreInvalido">
           <label class="field-label">

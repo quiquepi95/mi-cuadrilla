@@ -1,4 +1,4 @@
-<div class="page-container">
+﻿<div class="page-container">
 
   <!-- No encontrado -->
   @if (!registro || !paso || !persona) {
@@ -23,7 +23,7 @@
         }
       </p>
     </div>
-    <form class="form-card" (ngSubmit)="guardar()">
+    <form class="form-card" autocomplete="off" (ngSubmit)="guardar()">
       <!-- ── DATOS PERSONALES (solo lectura) ── -->
       <div class="section-title">
         <ion-icon name="person-circle-outline"></ion-icon>
@@ -116,13 +116,11 @@
         </label>
         <input
           class="field-input"
-          type="number"
+          type="text"
+          inputmode="decimal"
           [(ngModel)]="calzo_cm"
           name="calzo"
-          placeholder="Ej: 0, 0.5, 1, 1.5..."
-          min="0"
-          max="30"
-          step="0.5"
+          placeholder="Ej: 0, 0,5, 1, 1,5..."
           />
       </div>
       <!-- Aspirante -->

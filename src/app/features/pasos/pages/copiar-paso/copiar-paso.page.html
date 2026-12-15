@@ -1,4 +1,4 @@
-@if (origen) {
+﻿@if (origen) {
   <div class="page-container">
     <app-volver-fijo [ruta]="['/pasos', origen.id]" [texto]="'Volver a ' + origen.nombre"></app-volver-fijo>
 
@@ -10,7 +10,7 @@
       </p>
     </div>
 
-    <form class="form-card" (ngSubmit)="crear()">
+    <form class="form-card" autocomplete="off" (ngSubmit)="crear()">
       <div class="field" [class.field-error]="nombreInvalido">
         <label class="field-label">Nombre del paso nuevo <span class="required">*</span></label>
         <input appContador maxlength="150" class="field-input" type="text" [(ngModel)]="nombre" name="nombre" autocomplete="off" />
