@@ -21,7 +21,9 @@
   }
 
   @if (persona) {
-    <form class="form-card" autocomplete="new-password" (ngSubmit)="guardar()">
+    <form class="form-card" autocomplete="one-time-code" (ngSubmit)="guardar()">
+  <input type="text" name="fake-user" style="display:none" tabindex="-1" aria-hidden="true" autocomplete="username" />
+  <input type="password" name="fake-pass" style="display:none" tabindex="-1" aria-hidden="true" autocomplete="current-password" />
       <!-- Aviso informativo -->
       <div class="info-banner">
         <ion-icon name="information-circle-outline"></ion-icon>
@@ -37,7 +39,7 @@
             [(ngModel)]="nombre"
             name="nombre"
             placeholder="Nombre"
-            autocomplete="new-password"
+            autocomplete="one-time-code"
             />
           @if (nombreInvalido) {
             <span class="error-msg">Obligatorio</span>
@@ -51,7 +53,7 @@
             [(ngModel)]="apellidos"
             name="apellidos"
             placeholder="Apellidos"
-            autocomplete="new-password"
+            autocomplete="one-time-code"
             />
           @if (apellidosInvalido) {
             <span class="error-msg">Obligatorio</span>
@@ -70,7 +72,7 @@
           [(ngModel)]="telefono"
           name="telefono"
           placeholder="Ej: 600111222"
-          (blur)="onTelefonoBlur()" autocomplete="new-password"
+          (blur)="onTelefonoBlur()" autocomplete="one-time-code"
           />
         <!-- Conflicto de teléfono -->
         @if (telefonoConflicto) {
@@ -96,7 +98,7 @@
           [(ngModel)]="alias"
           name="alias"
           placeholder="Ej: el Largo, Manolo el Chico..."
-          autocomplete="new-password"
+          autocomplete="one-time-code"
           />
       </div>
       <!-- Pasos en otras cuadrillas -->
@@ -113,7 +115,7 @@
           max="20"
           [(ngModel)]="pasosExternos"
           name="pasosExternos"
-          placeholder="0" autocomplete="new-password"
+          placeholder="0" autocomplete="one-time-code"
           />
         <span class="field-hint">
           Pasos en los que es costalero y donde tú no eres capataz. No salen en tu lista de pasos,

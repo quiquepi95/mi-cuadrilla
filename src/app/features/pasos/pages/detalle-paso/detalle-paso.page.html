@@ -183,7 +183,7 @@
                         <input class="dif-input" type="text" inputmode="decimal"
                                [value]="difTexto" (input)="difTexto = $any($event.target).value"
                                (keydown.enter)="guardarDiferencia(t)" (keydown.escape)="cancelarDiferencia()"
-                               aria-label="Diferencia de altura en centímetros" autocomplete="new-password" />
+                               aria-label="Diferencia de altura en centímetros" autocomplete="one-time-code" />
                         <button type="button" class="dif-btn dif-ok" [disabled]="guardandoDif()" (click)="guardarDiferencia(t)" title="Guardar">
                           <ion-icon name="checkmark-outline"></ion-icon>
                         </button>

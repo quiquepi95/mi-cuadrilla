@@ -10,7 +10,9 @@
         <h1 class="page-title">Nuevo Paso</h1>
         <p class="page-subtitle">Solo el nombre es obligatorio, el resto lo puedes completar después</p>
       </div>
-      <form class="form-card" autocomplete="new-password" (ngSubmit)="continuar()">
+      <form class="form-card" autocomplete="one-time-code" (ngSubmit)="continuar()">
+  <input type="text" name="fake-user" style="display:none" tabindex="-1" aria-hidden="true" autocomplete="username" />
+  <input type="password" name="fake-pass" style="display:none" tabindex="-1" aria-hidden="true" autocomplete="current-password" />
         <!-- Nombre -->
         <div class="field" [class.field-error]="nombreInvalido">
           <label class="field-label">
@@ -23,7 +25,7 @@
             [(ngModel)]="nombre"
             name="nombre"
             placeholder="Ej: Cristo de la Buena Muerte"
-            autocomplete="new-password"
+            autocomplete="one-time-code"
             (input)="onNombreInput()"
             (focus)="onNombreFocus()"
             (blur)="cerrarSugerencias()"
@@ -70,7 +72,7 @@
             [(ngModel)]="hermandad"
             name="hermandad"
             placeholder="Ej: Hermandad de los Estudiantes"
-            autocomplete="new-password"
+            autocomplete="one-time-code"
             />
         </div>
         <!-- Nº trabajaderas + Costaleros por trabajadera -->
@@ -84,7 +86,7 @@
               name="numTrabajaderas"
               placeholder="Ej: 4"
               min="1"
-              max="20" autocomplete="new-password"
+              max="20" autocomplete="one-time-code"
               />
           </div>
           <div class="field">
@@ -96,7 +98,7 @@
               name="capacidad"
               placeholder="Ej: 6"
               min="1"
-              max="30" autocomplete="new-password"
+              max="30" autocomplete="one-time-code"
               />
           </div>
         </div>
@@ -218,7 +220,7 @@
                   type="text"
                   [(ngModel)]="e.descripcion"
                   [name]="'desc_' + i"
-                  placeholder="Ej: Ensayo 1, Mudá, Igualá, Convivencia..." autocomplete="new-password"
+                  placeholder="Ej: Ensayo 1, Mudá, Igualá, Convivencia..." autocomplete="one-time-code"
                   />
               </div>
               <!-- Fecha + Lugar -->
@@ -242,7 +244,7 @@
                     type="text"
                     [(ngModel)]="e.lugar"
                     [name]="'lugar_' + i"
-                    placeholder="Ej: Nave de la hermandad" autocomplete="new-password"
+                    placeholder="Ej: Nave de la hermandad" autocomplete="one-time-code"
                     />
                 </div>
               </div>

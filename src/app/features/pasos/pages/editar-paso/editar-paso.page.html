@@ -15,7 +15,9 @@
       <h1 class="page-title">Editar paso</h1>
       <p class="page-subtitle">Los cambios se aplican al pulsar "Guardar cambios"</p>
     </div>
-    <form class="form-card" autocomplete="new-password" (ngSubmit)="guardar()">
+    <form class="form-card" autocomplete="one-time-code" (ngSubmit)="guardar()">
+  <input type="text" name="fake-user" style="display:none" tabindex="-1" aria-hidden="true" autocomplete="username" />
+  <input type="password" name="fake-pass" style="display:none" tabindex="-1" aria-hidden="true" autocomplete="current-password" />
       <!-- ── DATOS DEL PASO ── -->
       <div class="section-title">
         <ion-icon name="flame-outline"></ion-icon>
@@ -29,19 +31,19 @@
       }
       <div class="field" [class.field-error]="nombreInvalido">
         <label class="field-label">Nombre del paso <span class="required">*</span></label>
-        <input appContador maxlength="150" class="field-input" type="text" [(ngModel)]="nombre" name="nombre" autocomplete="new-password" [disabled]="!esDueno" />
+        <input appContador maxlength="150" class="field-input" type="text" [(ngModel)]="nombre" name="nombre" autocomplete="one-time-code" [disabled]="!esDueno" />
         @if (nombreInvalido) {
           <span class="error-msg">El nombre del paso es obligatorio</span>
         }
       </div>
       <div class="field">
         <label class="field-label">Hermandad <span class="optional">(opcional)</span></label>
-        <input appContador maxlength="250" class="field-input" type="text" [(ngModel)]="hermandad" name="hermandad" autocomplete="new-password" [disabled]="!esDueno" />
+        <input appContador maxlength="250" class="field-input" type="text" [(ngModel)]="hermandad" name="hermandad" autocomplete="one-time-code" [disabled]="!esDueno" />
       </div>
       <div class="field-row">
         <div class="field">
           <label class="field-label">Costaleros por trabajadera</label>
-          <input class="field-input" type="number" [(ngModel)]="capacidad" name="capacidad" min="1" max="30" autocomplete="new-password" />
+          <input class="field-input" type="number" [(ngModel)]="capacidad" name="capacidad" min="1" max="30" autocomplete="one-time-code" />
         </div>
         <div class="field">
           <label class="field-label">Fecha de la procesión <span class="optional">(opcional)</span></label>
@@ -178,7 +180,7 @@
                   inputmode="decimal"
                   [(ngModel)]="t.diferencia"
                   [name]="'diff_' + t.id"
-                  placeholder="0" autocomplete="new-password"
+                  placeholder="0" autocomplete="one-time-code"
                   />
                 <span class="trab-diff-unit">cm</span>
               </div>
