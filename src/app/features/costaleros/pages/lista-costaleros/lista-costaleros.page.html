@@ -1,4 +1,4 @@
-<div class="page-container">
+﻿<div class="page-container">
 
   <div class="page-header">
     <div>
@@ -42,7 +42,7 @@
       class="search-input"
       type="text"
       [(ngModel)]="filtro"
-      placeholder="Buscar por nombre, teléfono o alias..."
+      placeholder="Buscar por nombre, teléfono o alias..." autocomplete="new-password"
       />
     @if (filtro) {
       <button class="search-clear" (click)="filtro = ''">

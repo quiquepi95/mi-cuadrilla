@@ -21,7 +21,7 @@
   }
 
   @if (persona) {
-    <form class="form-card" autocomplete="off" (ngSubmit)="guardar()">
+    <form class="form-card" autocomplete="new-password" (ngSubmit)="guardar()">
       <!-- Aviso informativo -->
       <div class="info-banner">
         <ion-icon name="information-circle-outline"></ion-icon>
@@ -37,7 +37,7 @@
             [(ngModel)]="nombre"
             name="nombre"
             placeholder="Nombre"
-            autocomplete="off"
+            autocomplete="new-password"
             />
           @if (nombreInvalido) {
             <span class="error-msg">Obligatorio</span>
@@ -51,7 +51,7 @@
             [(ngModel)]="apellidos"
             name="apellidos"
             placeholder="Apellidos"
-            autocomplete="off"
+            autocomplete="new-password"
             />
           @if (apellidosInvalido) {
             <span class="error-msg">Obligatorio</span>
@@ -70,7 +70,7 @@
           [(ngModel)]="telefono"
           name="telefono"
           placeholder="Ej: 600111222"
-          (blur)="onTelefonoBlur()"
+          (blur)="onTelefonoBlur()" autocomplete="new-password"
           />
         <!-- Conflicto de teléfono -->
         @if (telefonoConflicto) {
@@ -96,7 +96,7 @@
           [(ngModel)]="alias"
           name="alias"
           placeholder="Ej: el Largo, Manolo el Chico..."
-          autocomplete="off"
+          autocomplete="new-password"
           />
       </div>
       <!-- Pasos en otras cuadrillas -->
@@ -113,7 +113,7 @@
           max="20"
           [(ngModel)]="pasosExternos"
           name="pasosExternos"
-          placeholder="0"
+          placeholder="0" autocomplete="new-password"
           />
         <span class="field-hint">
           Pasos en los que es costalero y donde tú no eres capataz. No salen en tu lista de pasos,

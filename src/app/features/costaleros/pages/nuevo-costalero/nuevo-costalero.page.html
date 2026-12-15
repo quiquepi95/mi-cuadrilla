@@ -5,7 +5,7 @@
       <h1 class="page-title">Añadir costalero</h1>
       <p class="page-subtitle">Escribe el nombre para buscar en tu nómina o añadir uno nuevo</p>
     </div>
-    <form class="form-card" autocomplete="off" (ngSubmit)="guardar()">
+    <form class="form-card" autocomplete="new-password" (ngSubmit)="guardar()">
       <!-- ── NOMBRE con autocompletar ── -->
       <div class="field-row">
         <div class="field" [class.field-error]="nombreInvalido">
@@ -16,7 +16,7 @@
             [(ngModel)]="nombre"
             name="nombre"
             placeholder="Nombre"
-            autocomplete="off"
+            autocomplete="new-password"
             (input)="onNombreInput()"
             (blur)="cerrarSugerencias()"
             />
@@ -32,7 +32,7 @@
             [(ngModel)]="apellidos"
             name="apellidos"
             placeholder="Apellidos"
-            autocomplete="off"
+            autocomplete="new-password"
             (input)="onApellidosInput()"
             (blur)="cerrarSugerencias()"
             />
@@ -136,7 +136,7 @@
           placeholder="Ej: 600111222"
           (blur)="onTelefonoBlur()"
           [readonly]="!!personaSeleccionada"
-          [class.readonly]="!!personaSeleccionada"
+          [class.readonly]="!!personaSeleccionada" autocomplete="new-password"
           />
       </div>
       <!-- ── ALIAS ── -->
@@ -152,7 +152,7 @@
           name="alias"
           placeholder="Ej: el Largo, Manolo el Chico..."
           [readonly]="!!personaSeleccionada"
-          [class.readonly]="!!personaSeleccionada"
+          [class.readonly]="!!personaSeleccionada" autocomplete="new-password"
           />
       </div>
       <div class="form-divider">
@@ -185,7 +185,7 @@
           inputmode="decimal"
           [(ngModel)]="calzo_cm"
           name="calzo"
-          placeholder="Ej: 0, 0,5, 1, 1,5..."
+          placeholder="Ej: 0, 0,5, 1, 1,5..." autocomplete="new-password"
           />
       </div>
       <!-- ── ASPIRANTE ── -->

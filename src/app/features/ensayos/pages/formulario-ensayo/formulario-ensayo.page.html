@@ -17,7 +17,7 @@
         <p class="page-subtitle">Elige el tipo y ponle el nombre que quieras: Ensayo 3, Mudá, Igualá, Convivencia...</p>
       }
     </div>
-    <form class="form-card" autocomplete="off" (ngSubmit)="guardar()">
+    <form class="form-card" autocomplete="new-password" (ngSubmit)="guardar()">
       <!-- Tipo de evento: ensayo (se pasa lista) u otros (solo marca la fecha) -->
       <app-selector-tipo-evento [(tipo)]="tipo" inputId="tipo-evento"></app-selector-tipo-evento>
       <!-- Nombre -->
@@ -29,7 +29,7 @@
           [(ngModel)]="descripcion"
           name="descripcion"
           placeholder="Ej: Ensayo 1, Mudá, Igualá, Convivencia..."
-          autocomplete="off"
+          autocomplete="new-password"
           />
         @if (descripcionInvalida) {
           <span class="error-msg">Obligatorio</span>
@@ -52,7 +52,7 @@
             [(ngModel)]="lugar"
             name="lugar"
             placeholder="Ej: Nave de la hermandad"
-            autocomplete="off"
+            autocomplete="new-password"
             />
         </div>
       </div>
@@ -87,7 +87,7 @@
               [(ngModel)]="motivo"
               name="motivo"
               placeholder="Ej: Lluvia, falta de local..."
-              autocomplete="off"
+              autocomplete="new-password"
               />
           </div>
         }

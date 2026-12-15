@@ -23,7 +23,7 @@
         }
       </p>
     </div>
-    <form class="form-card" autocomplete="off" (ngSubmit)="guardar()">
+    <form class="form-card" autocomplete="new-password" (ngSubmit)="guardar()">
       <!-- ── DATOS PERSONALES (solo lectura) ── -->
       <div class="section-title">
         <ion-icon name="person-circle-outline"></ion-icon>
@@ -120,7 +120,7 @@
           inputmode="decimal"
           [(ngModel)]="calzo_cm"
           name="calzo"
-          placeholder="Ej: 0, 0,5, 1, 1,5..."
+          placeholder="Ej: 0, 0,5, 1, 1,5..." autocomplete="new-password"
           />
       </div>
       <!-- Aspirante -->
@@ -157,7 +157,7 @@
           [(ngModel)]="notas"
           name="notas"
           placeholder="Ej: Baja por lesión, aspirante descartado..."
-          autocomplete="off"
+          autocomplete="new-password"
           />
       </div>
       <!-- Acciones -->

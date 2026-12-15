@@ -1,4 +1,4 @@
-<div class="picker-fondo" (click)="cerrar.emit()">
+﻿<div class="picker-fondo" (click)="cerrar.emit()">
   <div class="picker-panel" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="titulo">
 
     <button class="picker-cerrar" (click)="cerrar.emit()" aria-label="Cerrar">
@@ -17,7 +17,7 @@
         </span>
       </p>
       <input maxlength="2000" class="picker-input" type="text" name="notaNueva" [(ngModel)]="notaNueva"
-             placeholder="Nota (opcional)" autocomplete="off" (keyup.enter)="colocarConNota()" />
+             placeholder="Nota (opcional)" autocomplete="new-password" (keyup.enter)="colocarConNota()" />
       <div class="picker-botones">
         <button class="btn-primary" (click)="colocarConNota()">Colocar</button>
         <button class="btn-outline" (click)="volverALista()">Atrás</button>
@@ -32,7 +32,7 @@
         </span>
       </p>
       <input maxlength="2000" class="picker-input" type="text" name="notaActual" [(ngModel)]="notaActual"
-             placeholder="Nota (ej: va con calzo de 2 cm)" autocomplete="off" (keyup.enter)="guardarNotaActual()" />
+             placeholder="Nota (ej: va con calzo de 2 cm)" autocomplete="new-password" (keyup.enter)="guardarNotaActual()" />
       <div class="picker-botones">
         <button class="btn-primary" (click)="guardarNotaActual()">Guardar nota</button>
         <button class="btn-outline btn-peligro" (click)="quitarDelPuesto()">
@@ -43,7 +43,7 @@
     } @else {
 
       <input class="picker-input" type="text" name="busqueda" [(ngModel)]="busqueda"
-             placeholder="Buscar costalero..." autocomplete="off" />
+             placeholder="Buscar costalero..." autocomplete="new-password" />
 
       @if (actual) {
         <p class="picker-pista">Toca al costalero marcado para cambiar su nota o dejar el puesto vacío.</p>

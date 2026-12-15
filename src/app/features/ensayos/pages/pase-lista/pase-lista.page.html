@@ -1,4 +1,4 @@
-@if (ensayo) {
+﻿@if (ensayo) {
   <div class="page-container">
     <!-- Volver: barra fija arriba mientras se hace scroll -->
     <app-volver-fijo [ruta]="origen || ['/pasos', ensayo.paso_id]" [queryParams]="origen ? null : { tab: 'ensayos' }" [texto]="origen ? 'Volver a eventos' : 'Volver al paso'"></app-volver-fijo>
@@ -149,7 +149,7 @@
                 [(ngModel)]="c.notas"
                 [name]="'nota_' + c.id"
                 [placeholder]="placeholderNota(c)"
-                autocomplete="off"
+                autocomplete="new-password"
                 />
             </div>
           }

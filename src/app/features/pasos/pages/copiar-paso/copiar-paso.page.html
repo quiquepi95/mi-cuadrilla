@@ -10,10 +10,10 @@
       </p>
     </div>
 
-    <form class="form-card" autocomplete="off" (ngSubmit)="crear()">
+    <form class="form-card" autocomplete="new-password" (ngSubmit)="crear()">
       <div class="field" [class.field-error]="nombreInvalido">
         <label class="field-label">Nombre del paso nuevo <span class="required">*</span></label>
-        <input appContador maxlength="150" class="field-input" type="text" [(ngModel)]="nombre" name="nombre" autocomplete="off" />
+        <input appContador maxlength="150" class="field-input" type="text" [(ngModel)]="nombre" name="nombre" autocomplete="new-password" />
         @if (nombreInvalido) {
           <span class="error-msg">El nombre del paso es obligatorio</span>
         }

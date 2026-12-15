@@ -1,4 +1,4 @@
-<div class="tab-content">
+﻿<div class="tab-content">
 
   <!-- Los cambios se guardan solos; si no se ha podido, se avisa y se puede reintentar -->
   @if (relevosRepo.errorGuardado()) {
@@ -27,7 +27,7 @@
           <ion-icon name="remove-outline"></ion-icon>
         </button>
         <input class="stepper-input" type="number" inputmode="numeric" name="numeroCrear" [min]="min" [max]="max"
-               [ngModel]="numero" (ngModelChange)="escribir($event)" (blur)="ajustar()" aria-label="Número de relevos" />
+               [ngModel]="numero" (ngModelChange)="escribir($event)" (blur)="ajustar()" aria-label="Número de relevos" autocomplete="new-password" />
         <button class="stepper-btn" (click)="cambiar(1)" [disabled]="numero >= max" aria-label="Más relevos">
           <ion-icon name="add-outline"></ion-icon>
         </button>
@@ -71,7 +71,7 @@
             <ion-icon name="remove-outline"></ion-icon>
           </button>
           <input class="stepper-input" type="number" inputmode="numeric" name="numeroCambiar" [min]="min" [max]="max"
-                 [ngModel]="numero" (ngModelChange)="escribir($event)" (blur)="ajustar()" aria-label="Número de relevos" />
+                 [ngModel]="numero" (ngModelChange)="escribir($event)" (blur)="ajustar()" aria-label="Número de relevos" autocomplete="new-password" />
           <button class="stepper-btn" (click)="cambiar(1)" [disabled]="numero >= max" aria-label="Más relevos">
             <ion-icon name="add-outline"></ion-icon>
           </button>
@@ -158,9 +158,9 @@
           @if (editandoCalles === t.relevo.id) {
             <div class="calles-edicion">
               <input maxlength="150" type="text" name="calleInicio" [(ngModel)]="calleInicio" (keyup.enter)="guardarCalles()"
-                     placeholder="Calle donde empieza" autocomplete="off" aria-label="Calle donde empieza" />
+                     placeholder="Calle donde empieza" autocomplete="new-password" aria-label="Calle donde empieza" />
               <input maxlength="150" type="text" name="calleFin" [(ngModel)]="calleFin" (keyup.enter)="guardarCalles()"
-                     placeholder="Calle donde termina" autocomplete="off" aria-label="Calle donde termina" />
+                     placeholder="Calle donde termina" autocomplete="new-password" aria-label="Calle donde termina" />
             </div>
           } @else if (t.calleInicio || t.calleFin) {
             <p class="calles text-muted">
@@ -203,7 +203,7 @@
                 <div class="marcha-nueva">
                   <input type="text" [name]="'marcha-' + t.relevo.id" [(ngModel)]="borradorMarcha[t.relevo.id]"
                          (keyup.enter)="anadirMarcha(t)" placeholder="Añadir marcha" maxlength="150"
-                         autocomplete="off" aria-label="Nombre de la marcha" />
+                         autocomplete="new-password" aria-label="Nombre de la marcha" />
                   <button class="icono" (click)="anadirMarcha(t)" [disabled]="!(borradorMarcha[t.relevo.id] || '').trim()"
                           aria-label="Añadir marcha" title="Añadir">
                     <ion-icon name="add-outline"></ion-icon>
