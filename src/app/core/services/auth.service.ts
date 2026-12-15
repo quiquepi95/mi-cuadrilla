@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { createClient, Session, SupabaseClient, User } from '@supabase/supabase-js';
+import { Capacitor } from '@capacitor/core';
 import { environment } from '../../../environments/environment';
 
 /**
@@ -41,9 +42,15 @@ export class AuthService {
   }
 
   async signInWithGoogle(): Promise<void> {
+    // En la app nativa Android se usa el esquema propio para que el SO devuelva el control a la app.
+    // En el navegador se usa la URL web normal.
+    const redirectTo = Capacitor.isNativePlatform()
+      ? 'com.micuadrilla.app://login'
+      : `${window.location.origin}/login`;
+
     const { error } = await this.supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/login` },
+      options: { redirectTo },
     });
     if (error) throw error;
   }

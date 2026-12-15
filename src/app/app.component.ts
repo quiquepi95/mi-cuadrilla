@@ -4,6 +4,7 @@ import { Capacitor, PluginListenerHandle } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { AtrasService } from './core/services/atras.service';
 import { MockDataService } from './core/services/mock-data.service';
+import { AuthService } from './core/services/auth.service';
 import { rutaPadre } from './core/utils/navegacion';
 
 @Component({
@@ -18,24 +19,49 @@ export class AppComponent implements OnDestroy {
   private zone = inject(NgZone);
   private atras = inject(AtrasService);
   private appRef = inject(ApplicationRef);
+  private auth = inject(AuthService);
 
   private listenerAtras?: PluginListenerHandle;
+  private listenerUrl?: PluginListenerHandle;
   private quitarAtras?: () => void;
 
   /** Aviso "¿Salir de la aplicación?" */
   confirmandoSalida = signal(false);
 
   constructor() {
-    // Botón "atrás" del móvil (solo en la app nativa)
     if (Capacitor.isNativePlatform()) {
+      // Botón "atrás" del móvil
       App.addListener('backButton', () => {
         this.zone.run(() => this.alPulsarAtras());
       }).then(handle => (this.listenerAtras = handle));
+
+      // Deep link de vuelta desde Google OAuth: com.micuadrilla.app://login?code=...
+      App.addListener('appUrlOpen', ({ url }) => {
+        this.zone.run(() => this.procesarDeepLink(url));
+      }).then(handle => (this.listenerUrl = handle));
+    }
+  }
+
+  /**
+   * Cuando Android intercepta com.micuadrilla.app://login?code=... y devuelve el control a la app,
+   * supabase-js necesita ver esa URL para hacer el intercambio del código PKCE por la sesión.
+   * Se navega a /login con los parámetros de la URL para que LoginPage los procese igual que en el navegador.
+   */
+  private procesarDeepLink(url: string) {
+    try {
+      const parsed = new URL(url);
+      // Extrae ?code=... y lo pasa a /login como query params
+      const params = parsed.searchParams.toString();
+      const destino = params ? `/login?${params}` : '/login';
+      this.router.navigateByUrl(destino);
+    } catch {
+      this.router.navigateByUrl('/login');
     }
   }
 
   ngOnDestroy() {
     this.listenerAtras?.remove();
+    this.listenerUrl?.remove();
     this.quitarAtras?.();
   }
 
