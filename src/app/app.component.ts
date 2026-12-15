@@ -43,19 +43,24 @@ export class AppComponent implements OnDestroy {
   }
 
   /**
-   * Cuando Android intercepta com.micuadrilla.app://login?code=... y devuelve el control a la app,
-   * supabase-js necesita ver esa URL para hacer el intercambio del código PKCE por la sesión.
-   * Se navega a /login con los parámetros de la URL para que LoginPage los procese igual que en el navegador.
+   * Cuando Android intercepta com.micuadrilla.app://login?code=... devuelve el control a la app.
+   * supabase-js en el WebView nativo no lee window.location, así que hay que hacer el intercambio
+   * del código PKCE a mano. Cuando termina dispara SIGNED_IN y LoginPage navega a /pasos.
    */
   private procesarDeepLink(url: string) {
+    // Primero navegamos a /login para que LoginPage esté escuchando onAuthStateChange
+    this.router.navigateByUrl('/login', { replaceUrl: true });
+
+    // Extraemos el code y lo intercambiamos por la sesión
     try {
-      const parsed = new URL(url);
-      // Extrae ?code=... y lo pasa a /login como query params
-      const params = parsed.searchParams.toString();
-      const destino = params ? `/login?${params}` : '/login';
-      this.router.navigateByUrl(destino);
+      const code = new URL(url).searchParams.get('code');
+      if (code) {
+        this.auth.supabase.auth.exchangeCodeForSession(code).catch(() => {
+          // Si falla, el usuario verá el formulario de login normal
+        });
+      }
     } catch {
-      this.router.navigateByUrl('/login');
+      // URL malformada: el usuario verá el formulario de login normal
     }
   }
 
